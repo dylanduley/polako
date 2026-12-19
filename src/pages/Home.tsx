@@ -135,7 +135,7 @@ function ContinueCard({ started }: { started: boolean }) {
         </div>
         <Link
           to={`/lesson/${lesson.id}`}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border-b-4 border-black/20 bg-white px-8 py-3.5 text-lg font-black uppercase tracking-wide text-stone-900 transition hover:bg-stone-50 active:translate-y-[2px] active:border-b-2"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border-b-4 border-black/20 bg-white px-8 py-3.5 text-lg font-black uppercase tracking-wide text-stone-900 transition hover:bg-stone-50 active:translate-y-[2px]"
         >
           {started ? 'Continue' : 'Start'}
           <Icon name="arrow" size={20} />
@@ -243,7 +243,7 @@ function SectionTiles({ brandNew }: { brandNew: boolean }) {
             <li key={tile.section} className={wide ? 'col-span-2 sm:col-span-1' : ''}>
               <Link
                 to={tile.to}
-                className={`group relative flex h-full flex-col rounded-3xl border-b-4 p-4 transition sm:p-5 hover:brightness-105 active:translate-y-[2px] active:border-b-2 ${t.band} ${t.bandText} ${t.edge}`}
+                className={`group relative flex h-full flex-col rounded-3xl border-b-4 p-4 transition sm:p-5 hover:brightness-105 active:translate-y-[2px] ${t.band} ${t.bandText} ${t.edge}`}
               >
                 <span className="flex items-start justify-between gap-3">
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/20">

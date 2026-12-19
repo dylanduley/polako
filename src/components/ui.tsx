@@ -14,7 +14,7 @@ export const GENDER_LABELS: Record<Gender, string> = {
 // "Tactile" buttons: a darker bottom border that collapses when pressed.
 
 const FOCUS = 'focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200'
-const PRESS = 'whitespace-nowrap transition active:translate-y-[2px] active:border-b-2 disabled:pointer-events-none disabled:opacity-50'
+const PRESS = 'whitespace-nowrap transition active:translate-y-[2px] disabled:pointer-events-none disabled:opacity-50'
 
 export const btnPrimary =
   `inline-flex items-center justify-center gap-2 rounded-2xl border-b-4 border-brand-800 bg-brand-600 px-5 py-2.5 font-extrabold tracking-wide text-white hover:bg-brand-500 ${PRESS} ${FOCUS}`

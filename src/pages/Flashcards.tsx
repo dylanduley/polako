@@ -322,7 +322,7 @@ function Study({ initial, onExit }: { initial: Face[]; onExit: () => void }) {
                   key={r.rating}
                   type="button"
                   onClick={() => rate(r.rating)}
-                  className={`flex flex-col items-center rounded-2xl border-2 border-b-4 py-2.5 font-extrabold transition active:translate-y-[2px] active:border-b-2 ${r.className}`}
+                  className={`flex flex-col items-center rounded-2xl border-2 border-b-4 py-2.5 font-extrabold transition active:translate-y-[2px] ${r.className}`}
                 >
                   <span>{r.label}</span>
                   <span className="text-xs font-bold opacity-70">{formatInterval(next.due - now)}</span>

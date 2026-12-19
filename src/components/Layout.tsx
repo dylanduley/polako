@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { LANGUAGE_NAMES, VARIANTS, type Variant } from '../data/vocab'
 import { Link, useRoute } from '../router'
 import { useApp } from '../state'
@@ -32,24 +32,9 @@ export function Logo() {
   )
 }
 
-/** Confirms a language switch, wherever it was made, for a few seconds. */
-function useSwitchNotice(variant: Variant): string | null {
-  const previous = useRef(variant)
-  const [notice, setNotice] = useState<string | null>(null)
-  useEffect(() => {
-    if (previous.current === variant) return
-    previous.current = variant
-    setNotice(`Now learning ${LANGUAGE_NAMES[variant]}. Lessons, words and tables have switched.`)
-    const t = window.setTimeout(() => setNotice(null), 3500)
-    return () => window.clearTimeout(t)
-  }, [variant])
-  return notice
-}
-
 export function Layout({ children }: { children: ReactNode }) {
   const { path } = useRoute()
   const { variant, setVariant, streak, course } = useApp()
-  const notice = useSwitchNotice(variant)
 
   return (
     <div className="min-h-screen">
@@ -132,15 +117,6 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center px-4">
-        {notice && (
-          <p key={notice} className="flex animate-rise items-center gap-2 rounded-2xl bg-stone-900 px-4 py-3 text-sm font-bold text-white shadow-lg">
-            <Icon name="check" size={18} className="text-emerald-400" />
-            {notice}
-          </p>
-        )}
-      </div>
 
       <main className="mx-auto max-w-6xl px-4 py-8 pb-32 lg:pb-12">{children}</main>
 

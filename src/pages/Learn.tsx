@@ -156,7 +156,7 @@ function LessonNode({
             onClick={toggle}
             aria-expanded={isOpen}
             aria-label={`${lesson.title} (${status === 'done' ? 'completed' : status === 'current' ? 'next up' : status === 'available' ? 'optional' : 'locked'})`}
-            className={`grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full border-b-[6px] transition active:translate-y-1 active:border-b-2 ${circle}`}
+            className={`grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full border-b-[6px] transition active:translate-y-1 ${circle}`}
           >
             <Icon name={status === 'done' ? 'check' : status === 'locked' ? 'lock' : 'star'} filled={status === 'current'} size={32} />
           </button>
@@ -185,7 +185,7 @@ function LessonNode({
             type="button"
             onClick={() => navigate(`/lesson/${lesson.id}`)}
             className={
-              'mt-4 w-full rounded-2xl border-b-4 py-2.5 font-black uppercase tracking-wide transition active:translate-y-[2px] active:border-b-2 ' +
+              'mt-4 w-full rounded-2xl border-b-4 py-2.5 font-black uppercase tracking-wide transition active:translate-y-[2px] ' +
               (status === 'locked' ? 'border-stone-300 bg-stone-100 text-stone-600' : `border-black/15 bg-white ${UNIT.text}`)
             }
           >

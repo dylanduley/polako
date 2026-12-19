@@ -74,7 +74,7 @@ function useNumberKeys(count: number, enabled: boolean, choose: (i: number) => v
 
 function optionClass(state: 'idle' | 'selected' | 'right' | 'wrong' | 'dim') {
   const base =
-    'flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-3.5 text-left text-lg font-bold transition active:translate-y-[2px] active:border-b-2 disabled:active:translate-y-0 disabled:active:border-b-4 '
+    'flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-3.5 text-left text-lg font-bold transition active:translate-y-[2px] disabled:active:translate-y-0 '
   switch (state) {
     case 'selected':
       return base + 'border-brand-400 bg-brand-50 text-brand-800'
@@ -286,7 +286,7 @@ export function TypeExercise({ step, result, onReady }: ExerciseProps<TypeStep>)
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insert(ch)}
-                className="h-10 min-w-10 rounded-xl border-2 border-b-4 border-stone-200 bg-white px-2 text-lg font-bold text-stone-600 hover:bg-stone-50 active:translate-y-[2px] active:border-b-2"
+                className="h-10 min-w-10 rounded-xl border-2 border-b-4 border-stone-200 bg-white px-2 text-lg font-bold text-stone-600 hover:bg-stone-50 active:translate-y-[2px]"
               >
                 {ch}
               </button>
@@ -322,7 +322,7 @@ export function BuildExercise({ step, result, onReady }: ExerciseProps<BuildStep
   }, [chosen])
 
   const tileClass =
-    'rounded-xl border-2 border-b-4 border-stone-200 bg-white px-3.5 py-2 text-lg font-bold text-stone-800 transition hover:bg-stone-50 active:translate-y-[2px] active:border-b-2 animate-pop'
+    'rounded-xl border-2 border-b-4 border-stone-200 bg-white px-3.5 py-2 text-lg font-bold text-stone-800 transition hover:bg-stone-50 active:translate-y-[2px] animate-pop'
 
   return (
     <div className="space-y-6">
