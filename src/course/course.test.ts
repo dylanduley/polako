@@ -185,5 +185,5 @@ test('variant spot checks', () => {
   assert.equal(greet.kind, 'teach')
   if (greet.kind === 'teach') assert.deepEqual(all(greet.table!.rows[2][0]), ['Dobra večer!', 'Dobra večer!', 'Dobro veče!'])
   const unit5 = COURSE.find((u) => u.id === 'family')!
-  assert.deepEqual(all(unit5.native), ['obitelj', 'porodica', 'porodica'])
+  assert.deepEqual(all(unit5.native), ['Obitelj', 'Porodica', 'Porodica'])
 })

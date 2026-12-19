@@ -107,8 +107,6 @@ export interface Lesson {
   steps: Step[]
 }
 
-export type UnitColor = 'teal' | 'coral' | 'violet' | 'amber' | 'sky' | 'emerald' | 'rose' | 'slate' | 'indigo' | 'cyan' | 'fuchsia'
-
 export interface Unit {
   id: string
   number: number
@@ -118,6 +116,5 @@ export interface Unit {
   native: Text
   title: string
   description: string
-  color: UnitColor
   lessons: Lesson[]
 }

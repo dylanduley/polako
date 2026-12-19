@@ -7,7 +7,7 @@ import { buildKeys, deckStats, formatWait, nextDue, parseKey, type StudyFilter }
 import { Link } from '../router'
 import { useApp } from '../state'
 import { CaseTable } from './CaseTable'
-import { Badge, Card, GENDER_LABELS, btnPrimary, btnSecondary, linkClass } from './ui'
+import { Badge, Card, GENDER_LABELS, btnPrimary, btnSecondary, inputClass, linkClass } from './ui'
 
 const NUMBER_LABEL = { sg: 'singular', pl: 'plural' } as const
 const QUALITY: Record<Verdict, Quality> = { correct: 4, diacritics: 3, wrong: 1 }
@@ -121,7 +121,7 @@ export function Quiz({ filter }: { filter: StudyFilter }) {
               spellCheck={false}
               aria-label="Your answer"
               placeholder="Your answer"
-              className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-lg outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+              className={`min-w-0 flex-1 text-lg ${inputClass}`}
             />
             <button type="submit" className={btnPrimary}>
               {verdict ? 'Next' : 'Check'}
@@ -145,7 +145,7 @@ export function Quiz({ filter }: { filter: StudyFilter }) {
               (verdict === 'correct'
                 ? 'bg-emerald-50 text-emerald-800'
                 : verdict === 'diacritics'
-                  ? 'bg-amber-50 text-amber-800'
+                  ? 'bg-linden-50 text-linden-800'
                   : 'bg-rose-50 text-rose-800')
             }
           >

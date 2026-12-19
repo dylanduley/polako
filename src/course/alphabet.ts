@@ -11,7 +11,6 @@ export const ALPHABET_UNIT: Unit = {
   native: 'Abeceda',
   title: 'Sounds and letters',
   description: 'How every letter sounds, including č, ć, đ, dž, lj and nj, plus Serbian Cyrillic.',
-  color: 'indigo',
   lessons: [
     {
       id: 'alphabet-1',

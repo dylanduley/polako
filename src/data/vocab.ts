@@ -2,10 +2,27 @@ import type { NounSpec } from '../engine/declension'
 
 export type Variant = 'hr' | 'bs' | 'sr'
 
+/** The language's own name for itself. Shown under the English name, never on its own. */
 export const VARIANT_LABELS: Record<Variant, string> = {
   hr: 'Hrvatski',
   bs: 'Bosanski',
   sr: 'Srpski',
+}
+
+/** The English name: the main label everywhere in the app. */
+export const LANGUAGE_NAMES: Record<Variant, string> = {
+  hr: 'Croatian',
+  bs: 'Bosnian',
+  sr: 'Serbian',
+}
+
+export const VARIANTS: Variant[] = ['hr', 'bs', 'sr']
+
+/** Short description plus a few everyday words that differ, so a switch is visible straight away. */
+export const LANGUAGE_INFO: Record<Variant, { note: string; samples: Array<[word: string, english: string]> }> = {
+  hr: { note: 'Latin script · mlijeko', samples: [['kruh', 'bread'], ['mlijeko', 'milk'], ['tko?', 'who?'], ['tjedan', 'week']] },
+  bs: { note: 'Latin script · mlijeko', samples: [['hljeb', 'bread'], ['mlijeko', 'milk'], ['ko?', 'who?'], ['sedmica', 'week']] },
+  sr: { note: 'Latin or Cyrillic · mleko', samples: [['hleb', 'bread'], ['mleko', 'milk'], ['ko?', 'who?'], ['nedelja', 'week']] },
 }
 
 export type Topic =

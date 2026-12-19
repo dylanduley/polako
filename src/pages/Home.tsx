@@ -1,299 +1,417 @@
-import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import { COURSE } from '../course/content'
-import { dayKey, lessonStatus, nextLesson, unitDone, unitLabel, type LessonStatus } from '../course/progress'
+import { dayKey, nextLesson, unitDone, unitLabel } from '../course/progress'
 import { buildCards, buildQueue, faces } from '../course/flashcards'
 import { dueItems, reviewableItems } from '../course/review'
-import { VOCAB } from '../data/vocab'
-import type { Lesson, Unit } from '../course/types'
-import { Icon, ProgressBar, UNIT_THEME, btnPrimary, type UnitTheme } from '../components/ui'
-import { Link, navigate } from '../router'
+import { buildKeys, deckStats } from '../data/study'
+import { VARIANTS, VOCAB } from '../data/vocab'
+import type { Unit } from '../course/types'
+import { Icon, SECTION_ICON } from '../components/ui'
+import { JOURNEY, LANGUAGE_TINT, SECTION_THEME, UNIT, shade, tint, unitColor, unitVars, type Section } from '../theme'
+import { LanguagePicker } from '../components/LanguagePicker'
+import { Link } from '../router'
 import { LESSON_COUNT, useApp } from '../state'
 
-/** Horizontal offsets that make the lesson nodes wind like a path. */
-const ZIGZAG = [0, 52, 78, 52, 0, -52, -78, -52]
-
+/** Home: a dashboard of what to do today. First-time visitors get an introduction instead. */
 export function Home() {
-  const { course } = useApp()
-  const [open, setOpen] = useState<string | null>(null)
-  const next = nextLesson(COURSE, course)
+  const { course, cardStates } = useApp()
   const doneCount = Object.keys(course.done).filter((id) => COURSE.some((u) => u.lessons.some((l) => l.id === id))).length
+  // A brand-new visitor has not done anything yet: introduce the app rather than show empty stats.
+  const brandNew = doneCount === 0 && Object.keys(cardStates).length === 0
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="min-w-0 space-y-10">
-        <ContinueCard next={next} started={doneCount > 0} />
-        {COURSE.map((unit) => (
-          <UnitSection key={unit.id} unit={unit} open={open} setOpen={setOpen} />
-        ))}
+      <div className="mx-auto max-w-5xl space-y-8">
+        {brandNew ? <Welcome /> : <Greeting />}
+        <ContinueCard started={!brandNew} />
+        {!brandNew && <StatsRow doneCount={doneCount} />}
+        <SectionTiles brandNew={brandNew} />
+        <CourseOverview brandNew={brandNew} />
       </div>
-      <Sidebar doneCount={doneCount} />
+  )
+}
+
+// ───────────── top of the page ─────────────
+
+function Greeting() {
+  const { show, doneToday } = useApp()
+  return (
+    <div>
+      <h1 className="text-3xl font-black tracking-tight text-stone-900 sm:text-4xl">{show('Dobar dan!')}</h1>
+      <p className="mt-1 text-lg text-stone-500">
+        {doneToday ? 'You have practised today. Nice work. Keep going or come back tomorrow.' : 'Here is your plan for today.'}
+      </p>
     </div>
   )
 }
 
-function ContinueCard({ next, started }: { next: ReturnType<typeof nextLesson>; started: boolean }) {
-  const { show } = useApp()
+function Welcome() {
+  const { show, variant } = useApp()
+  return (
+    <section className="relative overflow-hidden rounded-[2rem] border-b-4 border-brand-950 bg-linear-to-br from-brand-500 via-brand-700 to-brand-900 p-6 text-white sm:p-10">
+      {/* A soft tint for the chosen language over the blue; switching gently shifts the hue. */}
+      {VARIANTS.map((v) => (
+        <span
+          key={v}
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 bg-linear-to-br to-transparent to-70% transition-opacity duration-500 ${LANGUAGE_TINT[v]} ${
+            v === variant ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ))}
+      {/* Soft colour glows, just for warmth. */}
+      <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-linden-300/25 blur-3xl" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-terracotta-500/20 blur-3xl" />
+
+      <div className="relative max-w-3xl">
+        <p className="inline-flex flex-wrap items-center gap-x-2 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-white sm:text-sm">
+          <span className="hidden sm:inline">
+            {show('Dobro došli!')} <span className="text-linden-300">·</span>
+          </span>{' '}
+          Free <span className="text-linden-300">·</span> No account
+        </p>
+        <h1 className="mt-4 text-3xl font-black leading-[1.05] tracking-tight min-[360px]:text-4xl sm:text-5xl">
+          Learn Croatian, Bosnian and Serbian, <span className="text-linden-300">polako</span>.
+        </h1>
+        <p className="mt-4 text-lg text-brand-100">
+          <em className="font-bold text-white">Polako</em> means “slowly, step by step”. Short lessons take you from the alphabet and
+          personal pronouns to all seven noun cases. One course covers all three standards, so you only see the one you choose.
+        </p>
+      </div>
+
+      <div className="relative mt-8 rounded-3xl bg-white p-4 text-stone-800 shadow-xl shadow-black/20 sm:p-5">
+        <LanguagePicker />
+        <p className="mt-2 text-sm text-stone-500">You can change this any time in Settings or from the menu at the top. Your progress is kept.</p>
+      </div>
+    </section>
+  )
+}
+
+/** The next lesson, as a big card in its unit's colour. */
+function ContinueCard({ started }: { started: boolean }) {
+  const { course, show, say } = useApp()
+  const next = nextLesson(COURSE, course)
 
   if (!next) {
     return (
-      <section className="rounded-3xl bg-brand-600 p-6 text-white">
+      <section className="rounded-3xl border-b-4 border-brand-800 bg-brand-600 p-6 text-white sm:p-8">
         <p className="text-sm font-extrabold uppercase tracking-widest text-brand-100">Course complete</p>
-        <h1 className="mt-1 text-3xl font-black">{show('Svaka čast!')} You finished every lesson.</h1>
-        <p className="mt-2 text-brand-100">Keep the endings fresh in the case trainer, or replay any lesson below.</p>
-        <Link to="/practice" className="mt-5 inline-flex rounded-2xl border-b-4 border-brand-200 bg-white px-5 py-2.5 font-extrabold text-brand-700">
-          Open the case trainer
-        </Link>
+        <h2 className="mt-1 text-3xl font-black">{show('Svaka čast!')} You finished every lesson.</h2>
+        <p className="mt-2 text-brand-100">Keep everything fresh with review, flashcards and the case trainer below.</p>
       </section>
     )
   }
 
   const { unit, lesson } = next
-  const theme = UNIT_THEME[unit.color]
   const index = unit.lessons.indexOf(lesson) + 1
+  const done = unitDone(unit, course)
 
   return (
-    <section>
-      <h1 className="text-3xl font-black tracking-tight text-stone-900 sm:text-4xl">
-        {show(started ? 'Dobar dan!' : 'Dobro došli!')}
-      </h1>
-      <p className="mt-1 text-lg text-stone-500">
-        {started ? 'Pick up where you left off.' : 'Welcome! Start with the basics: personal pronouns and the verb “to be”.'}
-      </p>
+    <section
+      aria-label={started ? 'Continue the course' : 'Start the course'}
+      className={`relative overflow-hidden rounded-3xl border-b-4 border-(--unit-edge) p-6 sm:p-8 ${UNIT.band}`}
+      style={unitVars(unit)}
+    >
+      {/* A soft, oversized star in the corner, just for colour. */}
+      <span aria-hidden className="pointer-events-none absolute -right-6 -top-6 opacity-15">
+        <Icon name="star" filled size={180} />
+      </span>
+      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-xs font-extrabold uppercase tracking-widest opacity-80">
+            {started ? 'Continue' : 'Start here'} · {unitLabel(unit)} · Lesson {index} of {unit.lessons.length}
+          </p>
+          <h2 className="mt-2 text-3xl font-black sm:text-4xl">{lesson.title}</h2>
+          <p className="mt-1 text-lg font-semibold opacity-90">
+            {lesson.description} <span className="opacity-80">· {say(unit.native)}</span>
+          </p>
+          <div className="mt-4 flex max-w-xs items-center gap-3">
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-black/15">
+              <div className="h-full rounded-full bg-white/90" style={{ width: `${Math.round((done / unit.lessons.length) * 100)}%` }} />
+            </div>
+            <span className="text-sm font-bold opacity-90">
+              {done}/{unit.lessons.length}
+            </span>
+          </div>
+        </div>
+        <Link
+          to={`/lesson/${lesson.id}`}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border-b-4 border-black/20 bg-white px-8 py-3.5 text-lg font-black uppercase tracking-wide text-stone-900 transition hover:bg-stone-50 active:translate-y-[2px] active:border-b-2"
+        >
+          {started ? 'Continue' : 'Start'}
+          <Icon name="arrow" size={20} />
+        </Link>
+      </div>
       {!started && (
-        <p className="mt-2 text-stone-500">
+        <p className="relative mt-5 text-sm opacity-90">
           New to the letters?{' '}
-          <Link to="/lesson/alphabet-1" className="font-bold text-indigo-600 underline-offset-2 hover:underline">
+          <Link to="/lesson/alphabet-1" className="font-black underline underline-offset-2">
             Try the optional sounds and letters unit first
           </Link>
           .
         </p>
       )}
-
-      <div className="mt-5 flex flex-col gap-5 rounded-3xl border-2 border-stone-200 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
-        <div className="flex flex-1 items-center gap-4">
-        <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-b-4 sm:h-16 sm:w-16 ${theme.node} ${theme.nodeEdge} text-white`}>
-          <Icon name="star" filled size={30} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className={`text-xs font-extrabold uppercase tracking-widest ${theme.text}`}>
-            Unit {unit.number} · Lesson {index} of {unit.lessons.length}
-          </p>
-          <p className="mt-0.5 text-xl font-black text-stone-900">{lesson.title}</p>
-          <p className="text-stone-500">{lesson.description}</p>
-        </div>
-        </div>
-        <Link to={`/lesson/${lesson.id}`} className={`${btnPrimary} py-3 text-lg uppercase`}>
-          {started ? 'Continue' : 'Start'}
-        </Link>
-      </div>
     </section>
   )
 }
 
-function UnitSection({ unit, open, setOpen }: { unit: Unit; open: string | null; setOpen: (id: string | null) => void }) {
-  const { course, say } = useApp()
-  const theme = UNIT_THEME[unit.color]
-  const done = unitDone(unit, course)
-
+function StatsRow({ doneCount }: { doneCount: number }) {
+  const { streak, course } = useApp()
   return (
-    <section aria-labelledby={`unit-${unit.id}`}>
-      <div className={`flex items-center justify-between gap-4 rounded-3xl border-b-4 border-black/10 p-5 ${theme.band} ${theme.bandText}`}>
-        <div className="min-w-0">
-          <p className="text-xs font-extrabold uppercase tracking-widest opacity-80">
-            {unitLabel(unit)} · {done}/{unit.lessons.length} done
-          </p>
-          <h2 id={`unit-${unit.id}`} className="truncate text-2xl font-black">
-            {say(unit.native)}
-          </h2>
-          <p className="font-bold opacity-90">{unit.title}</p>
-        </div>
-        <Link
-          to={`/guide/${unit.id}`}
-          className="flex shrink-0 items-center gap-2 rounded-2xl border-2 border-current/30 bg-white/15 px-3 py-2 text-sm font-extrabold uppercase tracking-wide hover:bg-white/25"
-        >
-          <Icon name="guide" size={20} />
-          <span className="hidden sm:inline">Guidebook</span>
-        </Link>
-      </div>
-      <p className="mt-3 px-1 text-stone-500">{unit.description}</p>
-
-      <ol className="mt-6 flex flex-col items-center gap-6">
-        {unit.lessons.map((lesson, i) => (
-          <LessonNode
-            key={lesson.id}
-            lesson={lesson}
-            index={i}
-            unit={unit}
-            theme={theme}
-            status={lessonStatus(COURSE, course, lesson.id)}
-            isOpen={open === lesson.id}
-            toggle={() => setOpen(open === lesson.id ? null : lesson.id)}
-          />
-        ))}
-      </ol>
-
-      {unit.id === 'cases' && (
-        <Link
-          to="/practice"
-          className="mx-auto mt-8 flex max-w-md items-center gap-4 rounded-3xl border-2 border-b-4 border-stone-200 bg-white p-4 hover:bg-stone-50"
-        >
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-100 text-slate-700">
-            <Icon name="cases" />
-          </span>
-          <span className="flex-1">
-            <span className="block font-black text-stone-900">Case trainer</span>
-            <span className="text-sm text-stone-500">Drill all seven cases on 70 nouns, with spaced repetition.</span>
-          </span>
-          <Icon name="arrow" className="text-stone-400" />
-        </Link>
-      )}
-    </section>
+    <div className="grid grid-cols-3 gap-3 sm:gap-4">
+      <StatTile icon="flame" iconClass={streak > 0 ? 'text-orange-500' : 'text-orange-300'} tint="bg-orange-50" value={streak} label="day streak" />
+      <StatTile icon="bolt" iconClass="text-linden-500" tint="bg-linden-50" value={course.xp} label="XP earned" />
+      <StatTile icon="trophy" iconClass="text-brand-600" tint="bg-brand-50" value={`${doneCount}/${LESSON_COUNT}`} label="lessons done" />
+    </div>
   )
 }
 
-function LessonNode({
-  lesson, index, unit, theme, status, isOpen, toggle,
-}: {
-  lesson: Lesson
-  index: number
-  unit: Unit
-  theme: UnitTheme
-  status: LessonStatus
-  isOpen: boolean
-  toggle: () => void
-}) {
-  const { course } = useApp()
-  const offset = ZIGZAG[(index + unit.number) % ZIGZAG.length]
-  const best = course.done[lesson.id]?.best
-
-  const circle =
-    status === 'locked'
-      ? 'bg-stone-200 border-stone-300 text-stone-400'
-      : `${theme.node} ${theme.nodeEdge} text-white`
-
+function StatTile({ icon, iconClass, tint, value, label }: { icon: 'flame' | 'bolt' | 'trophy'; iconClass: string; tint: string; value: number | string; label: string }) {
   return (
-    <li className="flex w-full flex-col items-center">
-      <div className="flex flex-col items-center" style={{ transform: `translateX(${offset}px)` }}>
-        {status === 'current' && !isOpen && (
-          <span className={`mb-2 animate-bob rounded-xl border-2 border-stone-200 bg-white px-3 py-1 text-sm font-black uppercase tracking-wide ${theme.text}`}>
-            Start
-          </span>
-        )}
-        <span className={status === 'current' ? 'rounded-full border-4 border-stone-200 p-1.5' : ''}>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-expanded={isOpen}
-            aria-label={`${lesson.title} (${status === 'done' ? 'completed' : status === 'current' ? 'next up' : status === 'available' ? 'optional' : 'locked'})`}
-            className={`grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full border-b-[6px] transition active:translate-y-1 active:border-b-2 ${circle}`}
-          >
-            <Icon name={status === 'done' ? 'check' : status === 'locked' ? 'lock' : 'star'} filled={status === 'current'} size={32} />
-          </button>
-        </span>
-        <p className={`mt-2 max-w-[11rem] text-center text-sm font-extrabold ${status === 'locked' ? 'text-stone-400' : 'text-stone-700'}`}>
-          {lesson.title}
-        </p>
+    <div className="flex flex-col gap-1 rounded-3xl border-2 border-stone-200 bg-white p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${tint}`}>
+        <Icon name={icon} filled={icon !== 'trophy'} size={26} className={iconClass} />
+      </span>
+      <div>
+        <p className="text-2xl font-black tabular-nums text-stone-900">{value}</p>
+        <p className="text-sm font-bold text-stone-500">{label}</p>
       </div>
-
-      {isOpen && (
-        <div
-          style={{ transform: `translateX(${offset / 2}px)` }}
-          className={
-            'mt-3 w-full max-w-xs animate-pop rounded-3xl p-5 text-left ' +
-            (status === 'locked' ? 'border-2 border-stone-200 bg-white text-stone-600' : `${theme.band} ${theme.bandText}`)
-          }
-        >
-          <p className="text-xs font-extrabold uppercase tracking-widest opacity-80">
-            Lesson {index + 1} of {unit.lessons.length}
-          </p>
-          <p className="text-lg font-black">{lesson.title}</p>
-          <p className="opacity-90">{lesson.description}</p>
-          {status === 'done' && best !== undefined && <p className="mt-1 text-sm font-bold opacity-90">Best: {Math.round(best * 100)}%</p>}
-          {status === 'locked' && <p className="mt-2 text-sm">Finish the lessons before this one to unlock it, or jump ahead.</p>}
-          <button
-            type="button"
-            onClick={() => navigate(`/lesson/${lesson.id}`)}
-            className={
-              'mt-4 w-full rounded-2xl border-b-4 py-2.5 font-black uppercase tracking-wide transition active:translate-y-[2px] active:border-b-2 ' +
-              (status === 'locked' ? 'border-stone-300 bg-stone-100 text-stone-600' : `border-black/15 bg-white ${theme.text}`)
-            }
-          >
-            {status === 'done' ? 'Practise again' : status === 'locked' ? 'Jump ahead' : 'Start lesson'}
-          </button>
-        </div>
-      )}
-    </li>
+    </div>
   )
 }
 
-function Sidebar({ doneCount }: { doneCount: number }) {
-  const { streak, doneToday, course, reviewDeck, cardStates, flashSettings, daily, customCards } = useApp()
+// ───────────── today: one coloured tile per section ─────────────
+
+interface Tile {
+  section: Section
+  to: string
+  title: string
+  /** What is waiting, e.g. "12 cards to study". */
+  status: string
+  /** One-line description for first-time visitors. */
+  blurb: string
+  count?: number
+}
+
+function SectionTiles({ brandNew }: { brandNew: boolean }) {
+  const { course, reviewDeck, cardStates, flashSettings, daily, customCards, variant, enabledCases, deck } = useApp()
   const now = Date.now()
-  const reviewDue = dueItems(reviewableItems(COURSE, course), reviewDeck, now).length
-  const cardQueue = buildQueue(faces(buildCards(COURSE, VOCAB, customCards), flashSettings.direction), cardStates, flashSettings, daily, dayKey(new Date()), now)
-  const cardsDue = cardQueue.due.length + cardQueue.fresh.length
-  return (
-    <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-      <SideLink
-        to="/review"
-        icon="repeat"
-        tone="bg-emerald-50 text-emerald-600"
-        title="Review"
-        text={reviewDue > 0 ? `${reviewDue} exercises from past lessons` : 'Nothing due right now'}
-        count={reviewDue}
-      />
-      <SideLink
-        to="/cards"
-        icon="cards"
-        tone="bg-sky-50 text-sky-600"
-        title="Flashcards"
-        text={cardsDue > 0 ? `${cardsDue} cards to study today` : 'All done for today'}
-        count={cardsDue}
-      />
 
-      <div className="rounded-3xl border-2 border-stone-200 bg-white p-5">
-        <div className="flex items-center gap-4">
-          <Icon name="flame" filled size={44} className={streak > 0 ? 'text-orange-500' : 'text-stone-300'} />
-          <div>
-            <p className="text-2xl font-black text-stone-900">
-              {streak} day{streak === 1 ? '' : 's'}
-            </p>
-            <p className="text-sm font-bold text-stone-500">{doneToday ? 'You practised today. Nice!' : 'Finish a lesson today to keep your streak.'}</p>
+  const reviewDue = dueItems(reviewableItems(COURSE, course), reviewDeck, now).length
+  const queue = buildQueue(faces(buildCards(COURSE, VOCAB, customCards), flashSettings.direction), cardStates, flashSettings, daily, dayKey(new Date()), now)
+  const cardsDue = queue.due.length + queue.fresh.length
+  const cases = deckStats(deck, buildKeys(variant, enabledCases), now)
+
+  const tiles: Tile[] = [
+    {
+      section: 'review', to: '/review', title: 'Review',
+      status: reviewDue > 0 ? `${reviewDue} exercises from past lessons` : 'Nothing due right now',
+      blurb: 'Exercises from lessons you have done come back just before you forget them.',
+      count: reviewDue,
+    },
+    {
+      section: 'cards', to: '/cards', title: 'Flashcards',
+      status: cardsDue > 0 ? `${cardsDue} cards to study today` : 'All done for today',
+      blurb: 'Spaced repetition for every word in the course.',
+      count: cardsDue,
+    },
+    {
+      section: 'cases', to: '/practice', title: 'Case trainer',
+      status: cases.due > 0 ? `${cases.due} endings due` : 'Drill the seven noun endings',
+      blurb: 'Drill the seven noun endings until they stick.',
+      count: cases.due,
+    },
+    {
+      section: 'words', to: '/words', title: 'Words',
+      status: `${VOCAB.length} nouns, every form`,
+      blurb: 'Every noun in all its forms and all three standards.',
+    },
+  ]
+  // Review only makes sense once there is something to review.
+  const shown = brandNew ? tiles.filter((t) => t.section !== 'review') : tiles
+
+  return (
+    <section aria-labelledby="today-heading">
+      <h2 id="today-heading" className="mb-3 text-xs font-extrabold uppercase tracking-widest text-stone-400">
+        {brandNew ? 'Also in Polako' : 'Practice'}
+      </h2>
+      <ul className={`grid grid-cols-2 gap-3 sm:gap-4 ${shown.length === 4 ? 'lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
+        {shown.map((tile, i) => {
+          const t = SECTION_THEME[tile.section]
+          // An odd tile out on the last row of the two-column phone grid spans the full width.
+          const wide = shown.length % 2 === 1 && i === shown.length - 1
+          return (
+            <li key={tile.section} className={wide ? 'col-span-2 sm:col-span-1' : ''}>
+              <Link
+                to={tile.to}
+                className={`group relative flex h-full flex-col rounded-3xl border-b-4 p-4 transition sm:p-5 hover:brightness-105 active:translate-y-[2px] active:border-b-2 ${t.band} ${t.bandText} ${t.edge}`}
+              >
+                <span className="flex items-start justify-between gap-3">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/20">
+                    <Icon name={SECTION_ICON[tile.section]} size={24} />
+                  </span>
+                  {!brandNew && tile.count !== undefined && tile.count > 0 && (
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-sm font-black tabular-nums text-stone-900">{tile.count}</span>
+                  )}
+                </span>
+                <span className="mt-4 flex items-center gap-1 text-lg font-black">
+                  {tile.title}
+                  <Icon name="arrow" size={18} className="hidden opacity-70 transition group-hover:translate-x-0.5 group-hover:opacity-100 sm:block" />
+                </span>
+                <span className={`block text-sm font-semibold ${t.bandMuted}`}>{brandNew ? tile.blurb : tile.status}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+// ───────────── the course at a glance ─────────────
+
+/**
+ * The course as one roadmap. Every unit has its own colour along a gradient, so how far you are
+ * shows as colour: each circle fills like a ring as you finish its lessons, and the line to the
+ * next unit fills in once a unit is done.
+ */
+function CourseOverview({ brandNew }: { brandNew: boolean }) {
+  const { course } = useApp()
+  const next = nextLesson(COURSE, course)
+  const warmUps = COURSE.filter((u) => u.optional)
+  const units = COURSE.filter((u) => !u.optional)
+  const rows = Math.ceil(units.length / 2)
+  // Count every lesson, warm-up included, so the total matches the Learn page.
+  const lessons = COURSE.reduce((n, u) => n + u.lessons.length, 0)
+  const lessonsDone = COURSE.reduce((n, u) => n + unitDone(u, course), 0)
+  const pct = lessons === 0 ? 0 : (lessonsDone / lessons) * 100
+
+  return (
+    <section aria-labelledby="course-heading">
+      <div className="mb-3 flex items-baseline justify-between gap-4">
+        <h2 id="course-heading" className="text-xs font-extrabold uppercase tracking-widest text-stone-400">
+          {brandNew ? `What you will learn · ${units.length} units` : 'Your course'}
+        </h2>
+        <Link to="/learn" className="text-sm font-black text-brand-600 hover:underline">
+          Open the full path
+        </Link>
+      </div>
+
+      <div className="rounded-3xl border-2 border-stone-200 bg-white p-2 sm:p-3">
+        {/* The whole journey as one bar: the gradient shows through as lessons are done. */}
+        <div className="px-3 pb-3 pt-2">
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="font-black text-stone-900">
+              {lessonsDone} of {lessons} lessons
+            </span>
+            <span className="font-bold text-stone-400">{brandNew ? 'From first words to all seven cases' : `${Math.round(pct)}%`}</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Course progress"
+            aria-valuemin={0}
+            aria-valuemax={lessons}
+            aria-valuenow={lessonsDone}
+            className="relative mt-2 h-2.5 overflow-hidden rounded-full"
+            style={{ background: `linear-gradient(to right, ${JOURNEY.join(', ')})` }}
+          >
+            <div className="absolute inset-y-0 right-0 bg-white/75 transition-[width] duration-700" style={{ width: `${100 - pct}%` }} />
           </div>
         </div>
-      </div>
 
-      <div className="rounded-3xl border-2 border-stone-200 bg-white p-5">
-        <p className="text-xs font-extrabold uppercase tracking-widest text-stone-400">Course progress</p>
-        <p className="mt-2 text-lg font-black text-stone-900">
-          {doneCount} of {LESSON_COUNT} lessons
-        </p>
-        <div className="mt-2">
-          <ProgressBar value={doneCount} max={LESSON_COUNT} label="Course progress" />
-        </div>
-        <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-stone-500">
-          <Icon name="bolt" filled size={18} className="text-amber-400" /> {course.xp} XP earned
-        </p>
-      </div>
+        {warmUps.length > 0 && (
+          <ul className="border-t-2 border-stone-100 pt-2">
+            {warmUps.map((unit) => (
+              <UnitRow key={unit.id} unit={unit} done={unitDone(unit, course)} upNext={false} />
+            ))}
+          </ul>
+        )}
 
-      <SideLink to="/words" icon="book" tone="bg-brand-50 text-brand-600" title="Word library" text="Every noun, with all its forms" />
-    </aside>
+        {/* Two columns on wider screens, filled top to bottom so the numbers read in order. */}
+        <ol
+          className="mt-2 grid border-t-2 border-stone-100 pt-2 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(var(--rows),auto)] sm:gap-x-4"
+          style={{ '--rows': rows } as CSSProperties}
+        >
+          {units.map((unit, i) => {
+            const last = i === units.length - 1
+            const columnEnd = i === rows - 1
+            return (
+              <UnitRow
+                key={unit.id}
+                unit={unit}
+                done={unitDone(unit, course)}
+                upNext={!brandNew && next?.unit.id === unit.id}
+                // The line to the next unit; none after the last one, and none at the bottom of the first column.
+                rail={last ? undefined : { to: unitColor(units[i + 1]), hideWide: columnEnd }}
+              />
+            )
+          })}
+        </ol>
+      </div>
+    </section>
   )
 }
 
-function SideLink({ to, icon, tone, title, text, count }: { to: string; icon: 'repeat' | 'cards' | 'book'; tone: string; title: string; text: string; count?: number }) {
+function UnitRow({
+  unit, done, upNext, rail,
+}: {
+  unit: Unit
+  done: number
+  upNext: boolean
+  rail?: { to: string; hideWide: boolean }
+}) {
+  const { say } = useApp()
+  const color = unitColor(unit)
+  const total = unit.lessons.length
+  const complete = done === total
+  const pct = total === 0 ? 0 : (done / total) * 100
+
   return (
-    <Link to={to} className="flex items-center gap-4 rounded-3xl border-2 border-b-4 border-stone-200 bg-white p-4 hover:bg-stone-50">
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${tone}`}>
-        <Icon name={icon} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-black text-stone-900">{title}</span>
-        <span className="block text-sm text-stone-500">{text}</span>
-      </span>
-      {count !== undefined && count > 0 && (
-        <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-rose-500 px-2 text-sm font-black text-white">{count}</span>
+    <li className="relative min-w-0">
+      {rail && (
+        <span
+          aria-hidden
+          className={`absolute -bottom-2 left-[2.125rem] top-14 w-1 -translate-x-1/2 rounded-full ${rail.hideWide ? 'sm:hidden' : ''}`}
+          style={{ background: complete ? `linear-gradient(${color}, ${rail.to})` : '#e7e5e4' }}
+        />
       )}
-    </Link>
+      <Link
+        to={`/learn?unit=${unit.id}`}
+        className="relative flex items-start gap-3 rounded-2xl px-3 py-2.5 transition hover:bg-stone-50"
+        style={upNext ? { background: tint(color, 10), boxShadow: `inset 0 0 0 2px ${tint(color, 45)}` } : undefined}
+      >
+        {/* A ring that fills with the unit's colour as its lessons are done. */}
+        <span
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full p-[3px]"
+          style={{ background: `conic-gradient(${color} ${pct}%, ${tint(color, 40)} 0)` }}
+        >
+          <span
+            className="grid h-full w-full place-items-center rounded-full text-base font-black"
+            style={complete ? { background: color, color: 'white' } : { background: tint(color, 12), color: shade(color) }}
+          >
+            {complete ? <Icon name="check" size={20} /> : unit.optional ? <Icon name="star" filled size={16} /> : unit.number}
+          </span>
+        </span>
+        <span className="min-w-0 flex-1 self-center">
+          <span className="block font-black leading-snug text-stone-900 sm:truncate">{unit.title}</span>
+          <span className="block text-sm text-stone-500 sm:truncate">
+            {unit.optional && 'Optional warm-up · '}
+            {say(unit.native)} · {total} {total === 1 ? 'lesson' : 'lessons'}
+          </span>
+        </span>
+        {upNext ? (
+          <span className="shrink-0 self-center rounded-full px-2.5 py-0.5 text-xs font-black uppercase tracking-wide text-white" style={{ background: shade(color) }}>
+            Up next
+          </span>
+        ) : complete ? (
+          <span className="shrink-0 self-center text-xs font-black uppercase tracking-wide" style={{ color: shade(color) }}>
+            Done
+          </span>
+        ) : done > 0 ? (
+          <span className="shrink-0 self-center text-xs font-bold tabular-nums text-stone-400">
+            {done}/{total}
+          </span>
+        ) : null}
+      </Link>
+    </li>
   )
 }

@@ -19,6 +19,49 @@
   --color-brand-900: #1a4254;
   --color-brand-950: #0b2a38;
 
+  /* Section colours, taken from the region's landscape rather than any one flag. */
+  /* Pine: Dinaric forests (Review). */
+  --color-pine-50: #eff7f2;
+  --color-pine-100: #d8ece0;
+  --color-pine-200: #b2d8c1;
+  --color-pine-300: #84bf9c;
+  --color-pine-500: #3f8f5f;
+  --color-pine-600: #2f7a4f;
+  --color-pine-700: #25613f;
+  --color-pine-800: #1d4b31;
+
+  /* Terracotta: old-town roofs (Flashcards). */
+  --color-terracotta-50: #fdf3ee;
+  --color-terracotta-100: #fae1d4;
+  --color-terracotta-200: #f3c1a8;
+  --color-terracotta-300: #ea9b76;
+  --color-terracotta-500: #d0613a;
+  --color-terracotta-600: #b54f2b;
+  --color-terracotta-700: #943f23;
+  --color-terracotta-800: #76331f;
+
+  /* Plum: šljiva orchards (Case trainer). */
+  --color-plum-50: #f8f1f7;
+  --color-plum-100: #efdeed;
+  --color-plum-200: #ddbcd9;
+  --color-plum-300: #c592bf;
+  --color-plum-500: #985091;
+  --color-plum-600: #7f3f79;
+  --color-plum-700: #673363;
+  --color-plum-800: #522a4f;
+
+  /* Linden gold: lipa blossom (Words). Use dark text on it. */
+  --color-linden-50: #fdf8e7;
+  --color-linden-100: #faeec4;
+  --color-linden-200: #f4dc88;
+  --color-linden-300: #edc755;
+  --color-linden-400: #e5b631;
+  --color-linden-500: #d39f1c;
+  --color-linden-600: #b18115;
+  --color-linden-700: #886214;
+  --color-linden-800: #6b4d15;
+  --color-linden-950: #3a2908;
+
   --animate-pop: pop 0.28s ease-out;
   --animate-shake: shake 0.35s ease-in-out;
   --animate-rise: rise 0.3s ease-out;

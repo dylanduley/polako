@@ -28,6 +28,8 @@ interface SessionProps {
   /** Tailwind class for the progress bar colour. */
   barClass: string
   quitMessage: string
+  /** Where the close button goes. Defaults to Home. */
+  exitTo?: string
   /** Shown above a step, e.g. which lesson a review item comes from. */
   label?: (index: number) => ReactNode
   /** Called once per step with its first attempt. */
@@ -37,7 +39,7 @@ interface SessionProps {
   renderSummary: (summary: SessionSummary) => ReactNode
 }
 
-export function Session({ steps, barClass, quitMessage, label, onFirstAttempt, onFinish, renderSummary }: SessionProps) {
+export function Session({ steps, barClass, quitMessage, exitTo = '/', label, onFirstAttempt, onFinish, renderSummary }: SessionProps) {
   const { say } = useApp()
   const exerciseCount = steps.filter((s) => s.kind !== 'teach').length
 
@@ -109,7 +111,7 @@ export function Session({ steps, barClass, quitMessage, label, onFirstAttempt, o
   }, [summary])
 
   function quit() {
-    if (pos === 0 || window.confirm(quitMessage)) navigate('/')
+    if (pos === 0 || window.confirm(quitMessage)) navigate(exitTo)
   }
 
   if (summary) return <>{renderSummary(summary)}</>
@@ -179,8 +181,8 @@ function StepView({ step, ...props }: { step: Step; result: Result | null; onRea
 
 const TONE = {
   correct: { bar: 'bg-emerald-50', text: 'text-emerald-700', button: ['border-emerald-700 bg-emerald-500', 'hover:bg-emerald-400', 'text-white'] },
-  diacritics: { bar: 'bg-amber-50', text: 'text-amber-800', button: ['border-amber-600 bg-amber-400', 'hover:bg-amber-300', 'text-amber-950'] },
-  partial: { bar: 'bg-amber-50', text: 'text-amber-800', button: ['border-amber-600 bg-amber-400', 'hover:bg-amber-300', 'text-amber-950'] },
+  diacritics: { bar: 'bg-linden-50', text: 'text-linden-800', button: ['border-linden-600 bg-linden-400', 'hover:bg-linden-300', 'text-linden-950'] },
+  partial: { bar: 'bg-linden-50', text: 'text-linden-800', button: ['border-linden-600 bg-linden-400', 'hover:bg-linden-300', 'text-linden-950'] },
   wrong: { bar: 'bg-rose-50', text: 'text-rose-700', button: ['border-rose-700 bg-rose-500', 'hover:bg-rose-400', 'text-white'] },
 } as const
 

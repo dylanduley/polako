@@ -1,5 +1,3 @@
-import { VARIANT_LABELS, type Variant } from '../data/vocab'
-
 export type Script = 'latin' | 'cyrillic'
 
 interface SegmentedProps<T extends string> {
@@ -38,15 +36,6 @@ function Segmented<T extends string>({ label, value, options, onChange, disabled
       ))}
     </div>
   )
-}
-
-const VARIANT_OPTIONS = (Object.keys(VARIANT_LABELS) as Variant[]).map((v) => ({
-  value: v,
-  label: VARIANT_LABELS[v],
-}))
-
-export function VariantToggle(props: { value: Variant; onChange: (v: Variant) => void }) {
-  return <Segmented label="Language variant" options={VARIANT_OPTIONS} {...props} />
 }
 
 const SCRIPT_OPTIONS = [

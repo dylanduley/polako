@@ -28,7 +28,6 @@ export const VERBS_UNIT: Unit = {
   native: 'Glagoli',
   title: 'Verbs: I have, I speak, I write',
   description: 'Imati (to have) and the three present-tense patterns that most verbs follow.',
-  color: 'sky',
   lessons: [
     {
       id: 'verbs-imati',

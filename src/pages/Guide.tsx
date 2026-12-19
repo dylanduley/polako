@@ -1,6 +1,7 @@
 import { COURSE } from '../course/content'
 import { TeachCard } from '../components/TeachCard'
-import { Icon, UNIT_THEME, btnPrimary, linkClass } from '../components/ui'
+import { Icon, PAGE, btnPrimary, linkClass } from '../components/ui'
+import { UNIT, unitVars } from '../theme'
 import { Link } from '../router'
 import { useApp } from '../state'
 
@@ -13,20 +14,18 @@ export function Guide({ unitId }: { unitId: string }) {
     return (
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-xl font-black">Unit not found</p>
-        <Link to="/" className={linkClass}>Back to the course</Link>
+        <Link to="/learn" className={linkClass}>Back to the course</Link>
       </div>
     )
   }
 
-  const theme = UNIT_THEME[unit.color]
-
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      <Link to="/" className="inline-flex items-center gap-1.5 font-bold text-stone-500 hover:text-stone-700">
-        <Icon name="back" size={18} /> Course
+    <div className={PAGE} style={unitVars(unit)}>
+      <Link to="/learn" className="inline-flex items-center gap-1.5 font-bold text-stone-500 hover:text-stone-700">
+        <Icon name="back" size={18} /> Learn
       </Link>
 
-      <header className={`rounded-3xl border-b-4 border-black/10 p-6 ${theme.band} ${theme.bandText}`}>
+      <header className={`rounded-3xl border-b-4 border-(--unit-edge) p-6 ${UNIT.band}`}>
         <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest opacity-80">
           <Icon name="guide" size={16} /> {unit.optional ? 'Guidebook' : `Unit ${unit.number} guidebook`}
         </p>
@@ -37,7 +36,7 @@ export function Guide({ unitId }: { unitId: string }) {
 
       {unit.lessons.map((lesson, i) => (
         <section key={lesson.id} aria-labelledby={`guide-${lesson.id}`}>
-          <h2 id={`guide-${lesson.id}`} className={`mb-3 text-xs font-extrabold uppercase tracking-widest ${theme.text}`}>
+          <h2 id={`guide-${lesson.id}`} className={`mb-3 text-xs font-extrabold uppercase tracking-widest ${UNIT.text}`}>
             Lesson {i + 1} · {lesson.title}
           </h2>
           <div className="space-y-4">

@@ -413,7 +413,6 @@ export const TIME_UNIT: Unit = {
   native: 'Dani i godišnja doba',
   title: 'Days and seasons',
   description: 'The days of the week, today and tomorrow, and the four seasons.',
-  color: 'cyan',
   lessons: [
     {
       id: 'time-1',
@@ -533,7 +532,6 @@ export const SPORT_UNIT: Unit = {
   native: 'Sport i slavni ljudi',
   title: 'Sport and famous people',
   description: 'Sports, “I love…”, and a few famous names.',
-  color: 'fuchsia',
   lessons: [
     {
       id: 'sport-1',

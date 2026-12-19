@@ -36,7 +36,7 @@ export function ReviewPage() {
                 ? `Your next review is ${formatWait(next - Date.now())}.`
                 : 'You are all caught up.'}
           </p>
-          <Link to="/" className={`${btnPrimary} mt-6`}>Back to the course</Link>
+          <Link to="/" className={`${btnPrimary} mt-6`}>Back home</Link>
         </div>
       </div>
     )
@@ -59,12 +59,12 @@ export function ReviewPage() {
           title={`${items.length} exercises reviewed`}
           message="Each one is now scheduled to come back just before you would forget it."
           stats={[
-            { label: 'XP earned', value: `+${xp}`, icon: 'bolt', tone: 'text-amber-500' },
+            { label: 'XP earned', value: `+${xp}`, icon: 'bolt', tone: 'text-linden-500' },
             { label: 'Accuracy', value: `${Math.round(accuracy * 100)}%`, icon: 'target', tone: 'text-emerald-500' },
             { label: 'Day streak', value: String(Math.max(streak, 1)), icon: 'flame', tone: 'text-orange-500' },
           ]}
           secondary={<Link to={`/review?again=${Date.now()}`} className={btnSecondary}>Review more</Link>}
-          primary={<Link to="/" className={btnPrimary}>Back to the course</Link>}
+          primary={<Link to="/" className={btnPrimary}>Back home</Link>}
         />
       )}
     />

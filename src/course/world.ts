@@ -115,7 +115,6 @@ export const WORLD_UNIT: Unit = {
   native: 'Svijet oko nas',
   title: 'Colours, weather and home',
   description: 'Describe colours, talk about the weather, and name the rooms of your home.',
-  color: 'violet',
   lessons: [
     {
       id: 'world-colours',

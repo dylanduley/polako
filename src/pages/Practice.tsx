@@ -1,6 +1,6 @@
 import { TOPICS, TOPIC_LABELS, VOCAB, resolve, type Topic } from '../data/vocab'
 import { Quiz } from '../components/Quiz'
-import { PageHeader, linkClass } from '../components/ui'
+import { PAGE, PageHeader, inputClass, linkClass } from '../components/ui'
 import { Link, navigate } from '../router'
 import { useApp } from '../state'
 
@@ -17,10 +17,10 @@ export function Practice({ params }: { params: URLSearchParams }) {
       : 'All topics'
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageHeader title="Case trainer" subtitle={`Drill noun endings with spaced repetition. ${scope}.`} />
+    <div className={PAGE}>
+      <PageHeader section="cases" title="Case trainer" subtitle={`Drill noun endings with spaced repetition. ${scope}.`} />
 
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-stone-600">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold text-stone-600">
         {word ? (
           <Link to="/practice" className={linkClass}>Practise all words instead</Link>
         ) : (
@@ -32,7 +32,7 @@ export function Practice({ params }: { params: URLSearchParams }) {
                 const v = e.target.value as Topic | 'all'
                 navigate(v === 'all' ? '/practice' : `/practice?topic=${v}`)
               }}
-              className="rounded-lg border border-stone-300 bg-white px-2 py-1 text-stone-900"
+              className={`${inputClass} py-1.5 text-sm`}
             >
               <option value="all">All topics</option>
               {TOPICS.map((t) => (

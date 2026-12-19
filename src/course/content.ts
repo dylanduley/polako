@@ -4,7 +4,7 @@ import {
   NATIONALITIES_MORE_LESSON, SPORT_UNIT, TAXI_LESSON, TIME_UNIT,
 } from './more'
 import { CAFE_UNIT, NUMBERS_UNIT, TOWN_UNIT } from './everyday'
-import { v, type Lesson, type Unit, type UnitColor } from './types'
+import { v, type Lesson, type Unit } from './types'
 import { POSSESSIVES_LESSON, QUESTION_WORDS_LESSON, VERBS_UNIT } from './verbs'
 import { CLOCK_LESSON, MONTHS_LESSON, WORLD_UNIT } from './world'
 import { READING_CAFE, READING_DAY, READING_FAMILY, READING_POSTCARD, READING_TOWN, READING_WEEK } from './reading'
@@ -24,7 +24,6 @@ const jest = v('Da, jest.', 'Da, jeste.', 'Da, jeste.')
 const zdravo = v('Bok!', 'Zdravo!', 'Zdravo!')
 const vecer = v('Dobra večer!', 'Dobra večer!', 'Dobro veče!')
 const kci = v('kći', 'kćerka', 'ćerka')
-const obitelj = v('obitelj', 'porodica', 'porodica')
 
 const UNITS: Unit[] = [
   ALPHABET_UNIT,
@@ -36,7 +35,6 @@ const UNITS: Unit[] = [
     native: 'Ja, ti, on',
     title: 'Personal pronouns',
     description: 'I, you, he, she, we, they: the words every sentence starts with.',
-    color: 'teal',
     lessons: [
       {
         id: 'pronouns-1',
@@ -190,7 +188,6 @@ const UNITS: Unit[] = [
     native: 'Biti',
     title: 'To be',
     description: 'I am, you are, she is: your first verb.',
-    color: 'coral',
     lessons: [
       {
         id: 'biti-1',
@@ -307,7 +304,6 @@ const UNITS: Unit[] = [
     native: 'Da i ne',
     title: 'Yes, no and questions',
     description: 'Say what you are not, and ask simple questions.',
-    color: 'violet',
     lessons: [
       {
         id: 'questions-1',
@@ -417,7 +413,6 @@ const UNITS: Unit[] = [
     native: 'Pozdravi',
     title: 'Hello and goodbye',
     description: 'Greetings for every time of day, and “how are you?”.',
-    color: 'amber',
     lessons: [
       {
         id: 'greetings-1',
@@ -508,10 +503,9 @@ const UNITS: Unit[] = [
   {
     id: 'family',
     number: 5,
-    native: obitelj,
+    native: v('Obitelj', 'Porodica', 'Porodica'),
     title: 'Family',
     description: 'Mum, dad, brother, sister, and “this is my…”.',
-    color: 'sky',
     lessons: [
       {
         id: 'family-1',
@@ -595,7 +589,6 @@ const UNITS: Unit[] = [
     native: 'Zanimanja',
     title: 'Jobs',
     description: 'Say what you do, with masculine and feminine job titles.',
-    color: 'emerald',
     lessons: [
       {
         id: 'jobs-1',
@@ -691,7 +684,6 @@ const UNITS: Unit[] = [
     native: 'Odakle si?',
     title: 'Where are you from?',
     description: 'Nationalities and countries.',
-    color: 'rose',
     lessons: [
       {
         id: 'nationalities-1',
@@ -778,7 +770,6 @@ const UNITS: Unit[] = [
     native: 'Padeži',
     title: 'Noun cases',
     description: 'Why nouns change their endings, then practise all seven cases.',
-    color: 'slate',
     lessons: [
       {
         id: 'cases-1',
@@ -841,23 +832,24 @@ const UNITS: Unit[] = [
 // ───────────── assembling the course ─────────────
 
 /** Teaching order of the units, and the colour each one gets on the path. */
-const ORDER: Array<[string, UnitColor]> = [
-  ['alphabet', 'indigo'],
-  ['pronouns', 'teal'],
-  ['biti', 'coral'],
-  ['questions', 'violet'],
-  ['greetings', 'amber'],
-  ['verbs', 'sky'],
-  ['numbers', 'fuchsia'],
-  ['family', 'rose'],
-  ['jobs', 'emerald'],
-  ['nationalities', 'indigo'],
-  ['cafe', 'coral'],
-  ['town', 'teal'],
-  ['time', 'cyan'],
-  ['world', 'violet'],
-  ['sport', 'amber'],
-  ['cases', 'slate'],
+/** The units in course order. Each unit's colour comes from its place in this list (see theme.ts). */
+const ORDER: string[] = [
+  'alphabet',
+  'pronouns',
+  'biti',
+  'questions',
+  'greetings',
+  'verbs',
+  'numbers',
+  'family',
+  'jobs',
+  'nationalities',
+  'cafe',
+  'town',
+  'time',
+  'world',
+  'sport',
+  'cases',
 ]
 
 /** Lessons added to existing units: [unit id, insert before this lesson id (or null for the end), lesson]. */
@@ -886,7 +878,7 @@ const EXTRA_LESSONS: Array<[string, string | null, Lesson]> = [
 function assemble(): Unit[] {
   const byId = new Map([...UNITS, VERBS_UNIT, NUMBERS_UNIT, CAFE_UNIT, TOWN_UNIT, WORLD_UNIT].map((u) => [u.id, u]))
   let number = 0
-  return ORDER.map(([id, color]) => {
+  return ORDER.map((id) => {
     const unit = byId.get(id)
     if (!unit) throw new Error(`Unknown unit ${id}`)
     const lessons = [...unit.lessons]
@@ -895,7 +887,7 @@ function assemble(): Unit[] {
       const at = before ? lessons.findIndex((l) => l.id === before) : -1
       lessons.splice(at === -1 ? lessons.length : at, 0, lesson)
     }
-    return { ...unit, color, lessons, number: unit.optional ? 0 : ++number }
+    return { ...unit, lessons, number: unit.optional ? 0 : ++number }
   })
 }
 

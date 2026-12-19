@@ -1,7 +1,8 @@
 import { Fragment, type ReactNode } from 'react'
 import type { Gender } from '../engine/declension'
-import type { UnitColor } from '../course/types'
+import { LANGUAGE_NAMES } from '../data/vocab'
 import { useApp } from '../state'
+import { SECTION_THEME, type Section } from '../theme'
 
 export const GENDER_LABELS: Record<Gender, string> = {
   m: 'Masculine',
@@ -26,11 +27,44 @@ export const btnDanger =
 
 export const linkClass = 'font-bold text-brand-600 underline-offset-2 hover:underline'
 
+/** Text fields and selects. */
+export const inputClass =
+  'rounded-xl border-2 border-stone-200 bg-white px-3 py-2 font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-brand-400'
+
+/** Toggleable filter chips. */
+export function chipClass(on: boolean): string {
+  return (
+    'inline-flex items-center gap-2 rounded-full border-2 px-3 py-1 text-sm font-bold transition-colors ' +
+    (on ? 'border-brand-400 bg-brand-50 text-brand-700' : 'border-stone-200 bg-white text-stone-500 hover:bg-stone-50')
+  )
+}
+
+/** Vertical rhythm for every page: one gap between all top-level blocks. */
+export const PAGE = 'mx-auto max-w-3xl space-y-8'
+
 // ───────────── layout pieces ─────────────
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+export function PageHeader({ title, subtitle, action, section, children }: { title: string; subtitle?: string; action?: ReactNode; section?: Section; children?: ReactNode }) {
+  if (section) {
+    const t = SECTION_THEME[section]
+    return (
+      <div className={`rounded-3xl border-b-4 p-5 sm:p-6 ${t.band} ${t.bandText} ${t.edge}`}>
+        <div className="flex items-center gap-4">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/20 sm:h-14 sm:w-14">
+            <Icon name={SECTION_ICON[section]} size={28} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{title}</h1>
+            {subtitle && <p className={`mt-0.5 font-semibold ${t.bandMuted}`}>{subtitle}</p>}
+          </div>
+          {action}
+        </div>
+        {children}
+      </div>
+    )
+  }
   return (
-    <div className="mb-6 flex items-start justify-between gap-4">
+    <div className="flex items-start justify-between gap-4">
       <div>
         <h1 className="text-3xl font-black tracking-tight text-stone-900">{title}</h1>
         {subtitle && <p className="mt-1 text-stone-500">{subtitle}</p>}
@@ -48,21 +82,18 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="mb-3 text-xs font-extrabold uppercase tracking-widest text-stone-400">{children}</h2>
 }
 
-type Tone = 'stone' | 'brand' | 'emerald' | 'amber' | 'rose'
+type Tone = 'stone' | 'brand'
 
 const TONES: Record<Tone, string> = {
   stone: 'bg-stone-100 text-stone-600',
   brand: 'bg-brand-50 text-brand-700',
-  emerald: 'bg-emerald-50 text-emerald-700',
-  amber: 'bg-amber-50 text-amber-700',
-  rose: 'bg-rose-50 text-rose-700',
 }
 
 export function Badge({ children, tone = 'stone' }: { children: ReactNode; tone?: Tone }) {
   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${TONES[tone]}`}>{children}</span>
 }
 
-export function ProgressBar({ value, max, label, className = 'bg-brand-500' }: { value: number; max: number; label: string; className?: string }) {
+export function ProgressBar({ value, max, label, className = 'bg-brand-500', size = 'md' }: { value: number; max: number; label: string; className?: string; size?: 'sm' | 'md' }) {
   const pct = max === 0 ? 0 : Math.round((value / max) * 100)
   return (
     <div
@@ -71,7 +102,7 @@ export function ProgressBar({ value, max, label, className = 'bg-brand-500' }: {
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className="h-3 w-full overflow-hidden rounded-full bg-stone-200"
+      className={(size === 'sm' ? 'mt-2 h-1.5' : 'h-3') + ' w-full overflow-hidden rounded-full bg-stone-200'}
     >
       <div className={`h-full rounded-full transition-[width] duration-500 ${className}`} style={{ width: `${pct}%` }} />
     </div>
@@ -92,6 +123,7 @@ export function Stat({ label, value, hint }: { label: string; value: number | st
 
 const ICONS = {
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5',
+  path: 'M6 20a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM18 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7',
   cases: 'M4 6h16M4 12h10M4 18h13',
   cards: 'M8 3.5h10.5a2 2 0 0 1 2 2V16M5.5 7h10a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z',
   repeat: 'M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5',
@@ -134,8 +166,6 @@ export function Icon({ name, size = 22, className = '', filled = false }: { name
 
 // ───────────── target-language helpers ─────────────
 
-const LANGUAGE_NAMES = { hr: 'Croatian', bs: 'Bosnian', sr: 'Serbian' } as const
-
 /** Renders *starred* fragments as bold target-language text; {lang} becomes the language name. */
 export function Rich({ text }: { text: string }) {
   const { show, variant } = useApp()
@@ -153,29 +183,6 @@ export function Rich({ text }: { text: string }) {
   )
 }
 
-// ───────────── unit colours ─────────────
-// Literal class strings so Tailwind can see them.
-
-export interface UnitTheme {
-  band: string
-  bandText: string
-  node: string
-  nodeEdge: string
-  soft: string
-  text: string
-  bar: string
-}
-
-export const UNIT_THEME: Record<UnitColor, UnitTheme> = {
-  teal: { band: 'bg-teal-600', bandText: 'text-white', node: 'bg-teal-500', nodeEdge: 'border-teal-700', soft: 'bg-teal-50', text: 'text-teal-700', bar: 'bg-teal-500' },
-  coral: { band: 'bg-orange-600', bandText: 'text-white', node: 'bg-orange-500', nodeEdge: 'border-orange-700', soft: 'bg-orange-50', text: 'text-orange-700', bar: 'bg-orange-500' },
-  violet: { band: 'bg-violet-600', bandText: 'text-white', node: 'bg-violet-500', nodeEdge: 'border-violet-700', soft: 'bg-violet-50', text: 'text-violet-700', bar: 'bg-violet-500' },
-  amber: { band: 'bg-amber-400', bandText: 'text-amber-950', node: 'bg-amber-400', nodeEdge: 'border-amber-600', soft: 'bg-amber-50', text: 'text-amber-700', bar: 'bg-amber-400' },
-  sky: { band: 'bg-sky-600', bandText: 'text-white', node: 'bg-sky-500', nodeEdge: 'border-sky-700', soft: 'bg-sky-50', text: 'text-sky-700', bar: 'bg-sky-500' },
-  emerald: { band: 'bg-emerald-600', bandText: 'text-white', node: 'bg-emerald-500', nodeEdge: 'border-emerald-700', soft: 'bg-emerald-50', text: 'text-emerald-700', bar: 'bg-emerald-500' },
-  rose: { band: 'bg-rose-600', bandText: 'text-white', node: 'bg-rose-500', nodeEdge: 'border-rose-700', soft: 'bg-rose-50', text: 'text-rose-700', bar: 'bg-rose-500' },
-  indigo: { band: 'bg-indigo-600', bandText: 'text-white', node: 'bg-indigo-500', nodeEdge: 'border-indigo-700', soft: 'bg-indigo-50', text: 'text-indigo-700', bar: 'bg-indigo-500' },
-  cyan: { band: 'bg-cyan-700', bandText: 'text-white', node: 'bg-cyan-500', nodeEdge: 'border-cyan-700', soft: 'bg-cyan-50', text: 'text-cyan-700', bar: 'bg-cyan-500' },
-  fuchsia: { band: 'bg-fuchsia-600', bandText: 'text-white', node: 'bg-fuchsia-500', nodeEdge: 'border-fuchsia-700', soft: 'bg-fuchsia-50', text: 'text-fuchsia-700', bar: 'bg-fuchsia-500' },
-  slate: { band: 'bg-slate-600', bandText: 'text-white', node: 'bg-slate-600', nodeEdge: 'border-slate-800', soft: 'bg-slate-100', text: 'text-slate-700', bar: 'bg-slate-600' },
+export const SECTION_ICON: Record<Section, IconName> = {
+  home: 'home', learn: 'path', review: 'repeat', cards: 'cards', cases: 'cases', words: 'book', settings: 'settings',
 }

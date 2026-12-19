@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { STORAGE_PREFIX } from '../storage'
 import { CASES, CASE_LABELS } from '../engine/declension'
-import { VARIANT_LABELS, type Variant } from '../data/vocab'
+import { LANGUAGE_NAMES, type Variant } from '../data/vocab'
 import { buildKeys, deckStats } from '../data/study'
 import { ChipFilter } from '../components/ChipFilter'
-import { ScriptToggle, VariantToggle } from '../components/VariantToggle'
-import { Card, PageHeader, SectionTitle, btnDanger, btnSecondary } from '../components/ui'
+import { ScriptToggle } from '../components/VariantToggle'
+import { LanguagePicker } from '../components/LanguagePicker'
+import { Card, PAGE, PageHeader, SectionTitle, btnDanger, btnSecondary } from '../components/ui'
 import { useApp } from '../state'
 
 const VARIANT_NOTES: Record<Variant, string> = {
@@ -16,7 +17,7 @@ const VARIANT_NOTES: Record<Variant, string> = {
 
 export function Settings() {
   const {
-    variant, setVariant, chosenScript, setChosenScript,
+    variant, chosenScript, setChosenScript,
     enabledCases, toggleCase, enableAllCases, deck, resetProgress, course, resetCourse, cardStates, resetFlashcards,
   } = useApp()
   const cardsStudied = Object.keys(cardStates).length
@@ -33,13 +34,13 @@ export function Settings() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title="Settings" subtitle="Saved on this device. No account needed." />
+    <div className={PAGE}>
+      <PageHeader section="settings" title="Settings" subtitle="Saved on this device. No account needed." />
 
       <Card>
         <SectionTitle>Language</SectionTitle>
-        <VariantToggle value={variant} onChange={setVariant} />
-        <p className="mt-2 text-sm text-stone-600">{VARIANT_NOTES[variant]}</p>
+        <LanguagePicker heading="You’re learning" />
+        <p className="mt-3 text-sm text-stone-600">{VARIANT_NOTES[variant]}</p>
 
         <div className="mt-5">
           <p className="mb-2 text-sm font-medium text-stone-700">Script</p>
@@ -47,7 +48,7 @@ export function Settings() {
           <p className="mt-2 text-sm text-stone-600">
             {variant === 'sr'
               ? 'Cyrillic is shown across the whole app. You can answer in either script.'
-              : `Cyrillic is available when Serbian is selected. ${VARIANT_LABELS[variant]} is written in Latin here.`}
+              : `Cyrillic is available when Serbian is selected. ${LANGUAGE_NAMES[variant]} is written in Latin here.`}
           </p>
         </div>
       </Card>

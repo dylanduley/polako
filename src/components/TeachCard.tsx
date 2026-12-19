@@ -41,8 +41,8 @@ export function TeachCard({ step, compact = false }: { step: TeachStep; compact?
       )}
 
       {step.tip && (
-        <div className="flex gap-3 rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-amber-900">
-          <Icon name="bulb" className="mt-0.5 shrink-0 text-amber-500" />
+        <div className="flex gap-3 rounded-2xl border-2 border-linden-200 bg-linden-50 p-4 text-linden-950">
+          <Icon name="bulb" className="mt-0.5 shrink-0 text-linden-500" />
           <p className="leading-relaxed">
             <Rich text={gloss(step.tip, variant)} />
           </p>

@@ -1,3 +1,5 @@
+import { chipClass } from './ui'
+
 interface Props<T extends string> {
   legend: string
   options: readonly T[]
@@ -20,12 +22,7 @@ export function ChipFilter<T extends string>({ legend, options, labels, selected
               type="button"
               aria-pressed={on}
               onClick={() => onToggle(o)}
-              className={
-                'rounded-full border-2 px-3 py-1 text-sm font-bold transition-colors ' +
-                (on
-                  ? 'border-brand-400 bg-brand-50 text-brand-700'
-                  : 'border-stone-200 text-stone-500 hover:bg-stone-50')
-              }
+              className={chipClass(on)}
             >
               {labels[o]}
             </button>

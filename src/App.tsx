@@ -5,6 +5,7 @@ import { findLesson } from './course/progress'
 import { VOCAB } from './data/vocab'
 import { Guide } from './pages/Guide'
 import { Home } from './pages/Home'
+import { Learn } from './pages/Learn'
 import { Flashcards } from './pages/Flashcards'
 import { LessonPage } from './pages/Lesson'
 import { ReviewPage } from './pages/Review'
@@ -26,7 +27,8 @@ function titleFor(path: string): string {
   if (path === '/words') return 'Words'
   if (path.startsWith('/words/')) return VOCAB.find((e) => e.id === param(path, '/words/'))?.gloss ?? 'Word'
   if (path === '/settings') return 'Settings'
-  return 'Learn'
+  if (path === '/learn') return 'Learn'
+  return 'Home'
 }
 
 function Pages() {
@@ -51,6 +53,7 @@ function Pages() {
   else if (path === '/words') page = <Words />
   else if (path.startsWith('/words/')) page = <WordDetail id={param(path, '/words/')} />
   else if (path.startsWith('/guide/')) page = <Guide unitId={param(path, '/guide/')} />
+  else if (path === '/learn') page = <Learn params={params} />
   else if (path === '/settings') page = <Settings />
   else page = <Home />
 

@@ -107,6 +107,8 @@ function KeyHint({ n, active }: { n: number; active: boolean }) {
 export function ChoiceExercise({ step, result, onReady }: ExerciseProps<ChoiceStep>) {
   const { say, variant } = useApp()
   const [selected, setSelected] = useState<number | null>(null)
+  // Show the options in a random order: in the course data the answer is often listed first.
+  const [order] = useState(() => shuffle(step.options.map((_, i) => i)))
   const label = (t: Text) => (step.lang === 'target' ? say(t) : pick(t, variant))
 
   useEffect(() => {
@@ -118,7 +120,7 @@ export function ChoiceExercise({ step, result, onReady }: ExerciseProps<ChoiceSt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected])
 
-  useNumberKeys(step.options.length, !result, setSelected)
+  useNumberKeys(step.options.length, !result, (k) => setSelected(order[k]))
 
   return (
     <div className="space-y-6">
@@ -126,7 +128,8 @@ export function ChoiceExercise({ step, result, onReady }: ExerciseProps<ChoiceSt
       <Prompt text={step.prompt} />
       {step.target && <TargetBubble text={step.target} />}
       <div className="grid gap-3">
-        {step.options.map((o, i) => {
+        {order.map((i, pos) => {
+          const o = step.options[i]
           const state = result
             ? i === step.answer
               ? 'right'
@@ -138,7 +141,7 @@ export function ChoiceExercise({ step, result, onReady }: ExerciseProps<ChoiceSt
               : 'idle'
           return (
             <button key={i} type="button" disabled={!!result} onClick={() => setSelected(i)} className={optionClass(state)}>
-              <KeyHint n={i + 1} active={state !== 'idle' && state !== 'dim'} />
+              <KeyHint n={pos + 1} active={state !== 'idle' && state !== 'dim'} />
               {label(o)}
             </button>
           )
@@ -153,6 +156,8 @@ export function ChoiceExercise({ step, result, onReady }: ExerciseProps<ChoiceSt
 export function FillExercise({ step, result, onReady }: ExerciseProps<FillStep>) {
   const { say } = useApp()
   const [selected, setSelected] = useState<number | null>(null)
+  // Show the options in a random order: in the course data the answer is often listed first.
+  const [order] = useState(() => shuffle(step.options.map((_, i) => i)))
 
   useEffect(() => {
     onReady(
@@ -168,7 +173,7 @@ export function FillExercise({ step, result, onReady }: ExerciseProps<FillStep>)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected])
 
-  useNumberKeys(step.options.length, !result, setSelected)
+  useNumberKeys(step.options.length, !result, (k) => setSelected(order[k]))
 
   const after = say(step.after)
   const slotWord = selected === null ? null : say(step.options[selected])
@@ -192,7 +197,8 @@ export function FillExercise({ step, result, onReady }: ExerciseProps<FillStep>)
         <p className="mt-3 text-stone-500">{step.translation}</p>
       </div>
       <div className="flex flex-wrap gap-3">
-        {step.options.map((o, i) => {
+        {order.map((i) => {
+          const o = step.options[i]
           const state = result ? (i === step.answer ? 'right' : i === selected ? 'wrong' : 'dim') : i === selected ? 'selected' : 'idle'
           return (
             <button
@@ -249,7 +255,7 @@ export function TypeExercise({ step, result, onReady }: ExerciseProps<TypeStep>)
     : result.verdict === 'wrong'
       ? 'border-rose-400 bg-rose-50'
       : result.verdict === 'diacritics'
-        ? 'border-amber-400 bg-amber-50'
+        ? 'border-linden-400 bg-linden-50'
         : 'border-emerald-400 bg-emerald-50'
 
   return (

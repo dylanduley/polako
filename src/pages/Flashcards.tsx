@@ -5,12 +5,10 @@ import {
   type Direction, type Face, type Rating,
 } from '../course/flashcards'
 import { dayKey } from '../course/progress'
-import { VOCAB } from '../data/vocab'
+import { LANGUAGE_NAMES, VOCAB } from '../data/vocab'
 import { formatWait } from '../data/study'
-import { Card, Icon, PageHeader, SectionTitle, Stat, btnPrimary, linkClass } from '../components/ui'
+import { Card, Icon, PAGE, PageHeader, SectionTitle, Stat, btnPrimary, chipClass, inputClass, linkClass } from '../components/ui'
 import { useApp } from '../state'
-
-const LANGUAGE_NAMES = { hr: 'Croatian', bs: 'Bosnian', sr: 'Serbian' } as const
 
 function deckName(id: string): string {
   if (id === NOUN_DECK) return 'Noun library'
@@ -37,10 +35,10 @@ export function Flashcards() {
   const total = queue.due.length + queue.fresh.length
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title="Flashcards" subtitle="Spaced repetition for every word and phrase in the course, plus your own cards." />
+    <div className={PAGE}>
+      <PageHeader section="cards" title="Flashcards" subtitle="Spaced repetition for every word and phrase in the course, plus your own cards." />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <Stat label="Ready to review" value={queue.due.length} hint="scheduled for today" />
         <Stat label="New today" value={queue.fresh.length} hint={`of ${flashSettings.newPerDay} a day`} />
         <Stat label="Learned" value={learned} hint="interval 3+ weeks" />
@@ -85,9 +83,7 @@ function DeckPicker({ counts }: { counts: Map<string, number> }) {
       const has = s.decks.includes(id)
       return { ...s, decks: has ? s.decks.filter((d) => d !== id) : [...s.decks, id] }
     })
-  const chip = (on: boolean) =>
-    'inline-flex items-center gap-2 rounded-full border-2 px-3 py-1 text-sm font-bold transition-colors ' +
-    (on ? 'border-brand-400 bg-brand-50 text-brand-700' : 'border-stone-200 text-stone-500 hover:bg-stone-50')
+  const chip = chipClass
 
   return (
     <Card>
@@ -174,8 +170,7 @@ function MyCards() {
     setBack('')
   }
 
-  const input =
-    'w-full rounded-xl border-2 border-stone-200 bg-white px-3 py-2 font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-300 focus:border-brand-400'
+  const input = `w-full ${inputClass}`
 
   return (
     <Card>
@@ -216,9 +211,9 @@ function MyCards() {
 
 const RATINGS: Array<{ rating: Rating; label: string; key: string; className: string }> = [
   { rating: 'again', label: 'Again', key: '1', className: 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100' },
-  { rating: 'hard', label: 'Hard', key: '2', className: 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' },
+  { rating: 'hard', label: 'Hard', key: '2', className: 'border-linden-300 bg-linden-50 text-linden-800 hover:bg-linden-100' },
   { rating: 'good', label: 'Good', key: '3', className: 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' },
-  { rating: 'easy', label: 'Easy', key: '4', className: 'border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100' },
+  { rating: 'easy', label: 'Easy', key: '4', className: 'border-brand-300 bg-brand-50 text-brand-700 hover:bg-brand-100' },
 ]
 
 function Study({ initial, onExit }: { initial: Face[]; onExit: () => void }) {

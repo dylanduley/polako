@@ -15,7 +15,6 @@ export const NUMBERS_UNIT: Unit = {
   native: 'Brojevi',
   title: 'Numbers',
   description: 'Counting to 100, your age, prices, and how nouns change after numbers.',
-  color: 'fuchsia',
   lessons: [
     {
       id: 'numbers-1',
@@ -180,7 +179,6 @@ export const CAFE_UNIT: Unit = {
   native: 'U kafiću',
   title: 'Café, food and shopping',
   description: 'Food and drink, ordering politely, and paying.',
-  color: 'coral',
   lessons: [
     {
       id: 'cafe-1',
@@ -336,7 +334,6 @@ export const TOWN_UNIT: Unit = {
   native: 'U gradu',
   title: 'Getting around',
   description: 'Where you are, where you are going, directions and transport.',
-  color: 'teal',
   lessons: [
     {
       id: 'town-1',
