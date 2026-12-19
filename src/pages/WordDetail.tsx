@@ -1,0 +1,72 @@
+import { TOPIC_LABELS, VARIANT_LABELS, VOCAB, resolve, type Variant } from '../data/vocab'
+import { CaseTable } from '../components/CaseTable'
+import { Badge, Card, GENDER_LABELS, SectionTitle, btnPrimary, linkClass } from '../components/ui'
+import { Link } from '../router'
+import { useApp } from '../state'
+
+const VARIANTS: Variant[] = ['hr', 'bs', 'sr']
+
+export function WordDetail({ id }: { id: string }) {
+  const { variant, script, show } = useApp()
+  const entry = VOCAB.find((e) => e.id === id)
+
+  if (!entry) {
+    return (
+      <Card className="text-center">
+        <p className="text-lg font-semibold">Word not found</p>
+        <p className="mt-2"><Link to="/words" className={linkClass}>Back to all words</Link></p>
+      </Card>
+    )
+  }
+
+  const noun = resolve(entry, variant)
+  const forms = VARIANTS.map((v) => ({ v, lemma: resolve(entry, v).lemma }))
+  const differ = new Set(forms.map((f) => f.lemma)).size > 1
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <Link to="/words" className={`${linkClass} text-sm`}>← All words</Link>
+
+      <div>
+        <div className="mb-2 flex flex-wrap gap-2">
+          <Badge tone="brand">{TOPIC_LABELS[entry.topic]}</Badge>
+          <Badge>{GENDER_LABELS[noun.gender]}</Badge>
+          {noun.animate && <Badge>Animate</Badge>}
+        </div>
+        <h1 className="text-3xl font-bold tracking-tight">{show(noun.lemma)}</h1>
+        <p className="text-stone-600">{entry.gloss}</p>
+      </div>
+
+      {differ && (
+        <section aria-labelledby="variants-heading">
+          <SectionTitle><span id="variants-heading">Across the variants</span></SectionTitle>
+          <ul className="grid grid-cols-3 gap-3">
+            {forms.map(({ v, lemma }) => (
+              <li
+                key={v}
+                className={
+                  'rounded-xl border p-3 ' +
+                  (v === variant
+                    ? 'border-brand-300 bg-brand-50'
+                    : 'border-stone-200 bg-white')
+                }
+              >
+                <p className="text-xs text-stone-500">{VARIANT_LABELS[v]}</p>
+                <p className="font-semibold">{show(lemma)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="forms-heading">
+        <SectionTitle><span id="forms-heading">All forms ({VARIANT_LABELS[variant]})</span></SectionTitle>
+        <Card>
+          <CaseTable noun={noun} script={script} />
+        </Card>
+      </section>
+
+      <Link to={`/practice?word=${entry.id}`} className={btnPrimary}>Practise this word</Link>
+    </div>
+  )
+}

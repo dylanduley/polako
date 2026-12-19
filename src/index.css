@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Light theme only for now: dark: classes apply only under a .dark class we never set. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* "Adriatic": a deep sea teal-blue. */
+  --color-brand-50: #eefafc;
+  --color-brand-100: #d4f1f6;
+  --color-brand-200: #aee3ee;
+  --color-brand-300: #77cee0;
+  --color-brand-400: #3bb0cb;
+  --color-brand-500: #1f93b0;
+  --color-brand-600: #187694;
+  --color-brand-700: #185f78;
+  --color-brand-800: #1a4f63;
+  --color-brand-900: #1a4254;
+  --color-brand-950: #0b2a38;
+
+  --animate-pop: pop 0.28s ease-out;
+  --animate-shake: shake 0.35s ease-in-out;
+  --animate-rise: rise 0.3s ease-out;
+  --animate-bob: bob 2.4s ease-in-out infinite;
+
+  @keyframes pop {
+    0% { transform: scale(0.94); }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  @keyframes rise {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+}
+
+html {
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-stone-50 text-stone-800 antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
