@@ -1,6 +1,6 @@
 import { TOPICS, TOPIC_LABELS, VOCAB, resolve, type Topic } from '../data/vocab'
 import { Quiz } from '../components/Quiz'
-import { PAGE, PageHeader, inputClass, linkClass } from '../components/ui'
+import { PAGE, PageHeader, linkClass, selectSmallClass } from '../components/ui'
 import { Link, navigate } from '../router'
 import { useApp } from '../state'
 
@@ -32,7 +32,7 @@ export function Practice({ params }: { params: URLSearchParams }) {
                 const v = e.target.value as Topic | 'all'
                 navigate(v === 'all' ? '/practice' : `/practice?topic=${v}`)
               }}
-              className={`${inputClass} py-1.5 text-sm`}
+              className={selectSmallClass}
             >
               <option value="all">All topics</option>
               {TOPICS.map((t) => (

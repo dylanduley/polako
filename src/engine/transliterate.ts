@@ -94,7 +94,3 @@ export function toLatin(text: string): string {
   }
   return out
 }
-
-export function hasCyrillic(text: string): boolean {
-  return /[\u0400-\u04FF]/.test(text)
-}

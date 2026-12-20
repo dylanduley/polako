@@ -1,8 +1,8 @@
 # Polako
 
-*Polako* means “slowly, take it easy”: learn at your own pace.
+*Polako* means “slowly, step by step”: learn at your own pace.
 
-A course for **Croatian, Bosnian and Serbian**, inspired by apps like Duolingo, Babbel and Busuu. Learners start with personal pronouns and the verb *biti* (to be), work through greetings, family, jobs and nationalities, and finish with a trainer for all seven noun cases. It has a variant toggle, Latin/Cyrillic display, XP and streaks. There is no backend: progress lives in `localStorage`.
+A course for **Croatian, Bosnian and Serbian**, inspired by apps like Duolingo, Babbel and Busuu. Learners start with personal pronouns and the verb *biti* (to be), work through greetings, family, jobs and nationalities, and finish with a trainer for all seven noun cases. You pick Croatian, Bosnian or Serbian (with Latin or Cyrillic for Serbian), and every lesson, word and table follows that choice. XP and day streaks keep you going. There is no backend: progress lives in `localStorage`.
 
 **React · TypeScript · Tailwind CSS v4 · Vite · deploys to Vercel**
 
@@ -21,14 +21,15 @@ Deploy: push to GitHub, import the repo in Vercel. The Vite preset needs no conf
 
 | Route | Page |
 | --- | --- |
-| `#/` | **Learn**: the course path. Units with winding lesson nodes, a "continue" card, streak and progress sidebar |
+| `#/` | **Home**: a dashboard with the next lesson, streak and XP, practice tiles and a course roadmap. First-time visitors get a welcome and the language picker |
+| `#/learn` | **Learn**: the course path, units with winding lesson nodes. `?unit=family` scrolls to a unit |
 | `#/lesson/:id` | **Lesson** (full screen): explanation cards, then exercises, with a feedback bar after each answer. Mistakes come back at the end |
 | `#/guide/:unit` | **Guidebook**: every explanation in a unit on one page |
 | `#/review` | **Review** (full screen): due exercises from finished lessons, on a spaced-repetition schedule |
 | `#/cards` | **Flashcards**: Anki-style decks (Again / Hard / Good / Easy), daily new-card limit, both directions, your own cards |
-| `#/practice` | **Case trainer**: spaced-repetition drills on 70 nouns. Filter with `?topic=food` or `?word=bread` |
+| `#/practice` | **Case trainer**: spaced-repetition drills on 71 nouns. Filter with `?topic=food` or `?word=bread` |
 | `#/words`, `#/words/:id` | **Word library**: searchable, with every form and the three variants side by side |
-| `#/settings` | Language, script, cases, reset progress |
+| `#/settings` | Language, script, cases, backup, reset progress |
 
 ## The course
 
@@ -75,7 +76,12 @@ The interesting part is `src/engine/`, plain TypeScript with no React imports an
 
 ### Vocabulary and topics
 
-`src/data/vocab.ts` holds the words, grouped by topic (family, people & jobs, nationalities, places, days & seasons, food & drink, nature, things, sport). The Practice tab can filter by topic and by case. Much of the starter list comes from a Croatian beginner course (family, professions, nationalities, shops, flowers, seasons).
+`src/data/vocab.ts` holds the words, grouped by topic (family, people & jobs, nationalities, places, days & seasons, food & drink, nature, things, sport). The case trainer can filter by topic and by case. Much of the starter list comes from a Croatian beginner course (family, professions, nationalities, shops, flowers, seasons).
+
+### Design system
+
+- `src/theme.ts` holds every colour decision in one commented file: the brand colour, one colour per section (Learn, Review, Flashcards, Case trainer, Words), the course “journey” gradient that gives each unit its colour, and the colours with a fixed meaning (green correct, red wrong, orange streak, gold XP).
+- `src/components/ui.tsx` holds the shared building blocks: buttons (`button(kind, size)`), cards, section labels, form fields, progress bars, page headers and icons. Pages use these rather than repeating class lists.
 
 ### Handling the variants
 
@@ -83,7 +89,7 @@ Each vocabulary entry (`src/data/vocab.ts`) is Croatian by default, with optiona
 
 ## Known limits
 
-- **Content needs review by a native speaker.** The rules are tested, but this is a prototype with about 70 words.
+- **Content needs review by a native speaker.** The rules are tested, but the declension library is still small (71 nouns).
 - Not yet covered: feminine i-stems (*stvar, ljubav*), neuter *-me* stems (*ime → imena*), adjectives, and irregular plurals (*čovjek → ljudi*).
 - Masculine nouns ending in a consonant cluster need `genPl` set by hand (*student → studenata*).
 - Bosnian and Serbian reuse the Croatian entry unless they have their own, so check any word not marked with a `bs`/`sr` form. Nouns in *-ar* (*poštar*, *konobar*) are left out until their vocative is verified.
@@ -94,4 +100,4 @@ Each vocabulary entry (`src/data/vocab.ts`) is Croatian by default, with optiona
 - Adjective agreement and verb conjugation drills
 - Native-speaker audio per variant
 - More paradigms and a bigger, frequency-ranked word list
-- Export/import progress as JSON
+- Past and future tenses (A2)

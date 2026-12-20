@@ -4,7 +4,7 @@ import {
   BuildExercise, ChoiceExercise, FillExercise, MatchExercise, TypeExercise, WriteExercise, type Result,
 } from './exercises'
 import { TeachCard } from './TeachCard'
-import { Icon, ProgressBar, Rich, btnPrimary } from './ui'
+import { Icon, ProgressBar, Rich, button, buttonShape } from './ui'
 import { navigate } from '../router'
 import { useApp } from '../state'
 
@@ -99,6 +99,8 @@ export function Session({ steps, barClass, quitMessage, exitTo = '/', label, onF
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || summary || e.repeat) return
+      // Shift+Enter starts a new line in the writing box instead of submitting.
+      if (e.shiftKey && e.target instanceof HTMLTextAreaElement) return
       e.preventDefault()
       // Defer one tick so state from the keystroke just before (e.g. picking an answer) has settled.
       setTimeout(() => {
@@ -179,11 +181,13 @@ function StepView({ step, ...props }: { step: Step; result: Result | null; onRea
   }
 }
 
+/** Feedback colours: green for right, gold for nearly right, red for wrong (see theme.ts). */
+const NEARLY = { bar: 'bg-linden-50', text: 'text-linden-800', button: 'border-linden-600 bg-linden-400 text-linden-950 hover:bg-linden-300' }
 const TONE = {
-  correct: { bar: 'bg-emerald-50', text: 'text-emerald-700', button: ['border-emerald-700 bg-emerald-500', 'hover:bg-emerald-400', 'text-white'] },
-  diacritics: { bar: 'bg-linden-50', text: 'text-linden-800', button: ['border-linden-600 bg-linden-400', 'hover:bg-linden-300', 'text-linden-950'] },
-  partial: { bar: 'bg-linden-50', text: 'text-linden-800', button: ['border-linden-600 bg-linden-400', 'hover:bg-linden-300', 'text-linden-950'] },
-  wrong: { bar: 'bg-rose-50', text: 'text-rose-700', button: ['border-rose-700 bg-rose-500', 'hover:bg-rose-400', 'text-white'] },
+  correct: { bar: 'bg-emerald-50', text: 'text-emerald-700', button: 'border-emerald-700 bg-emerald-500 text-white hover:bg-emerald-400' },
+  diacritics: NEARLY,
+  partial: NEARLY,
+  wrong: { bar: 'bg-rose-50', text: 'text-rose-700', button: 'border-rose-700 bg-rose-500 text-white hover:bg-rose-400' },
 } as const
 
 function FeedbackBar({
@@ -199,12 +203,7 @@ function FeedbackBar({
   const verdict = result?.verdict
   const explain = step.kind === 'choice' || step.kind === 'fill' || step.kind === 'type' ? step.explain : undefined
   const tone = verdict ? TONE[verdict] : null
-  const button = tone
-    ? btnPrimary
-        .replace('border-brand-800 bg-brand-600', tone.button[0])
-        .replace('hover:bg-brand-500', tone.button[1])
-        .replace('text-white', tone.button[2])
-    : btnPrimary
+  const primaryButton = tone ? `${buttonShape('lg')} ${tone.button}` : button('primary', 'lg')
   const isWriting = step.kind === 'write'
 
   return (
@@ -244,7 +243,7 @@ function FeedbackBar({
             </p>
           )}
         </div>
-        <button type="button" onClick={onPrimary} disabled={!enabled} className={`${button} w-full shrink-0 py-3.5 text-lg uppercase sm:w-44`}>
+        <button type="button" onClick={onPrimary} disabled={!enabled} className={`${primaryButton} w-full shrink-0 uppercase sm:w-44`}>
           {mode === 'continue' ? 'Continue' : 'Check'}
         </button>
       </div>

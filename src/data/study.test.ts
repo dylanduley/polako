@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CASES } from '../engine/declension'
 import { DAY_MS, type Deck } from '../engine/srs'
-import { VOCAB } from './vocab'
-import { buildKeys, deckStats, formatWait, nextDue, parseKey, topicStats } from './study'
+import { TOPICS, VOCAB } from './vocab'
+import { buildKeys, deckStats, formatWait, nextDue, parseKey } from './study'
 
 const NOW = 1_700_000_000_000
 
@@ -43,9 +43,9 @@ test('deckStats counts started, known, learning, due and fresh', () => {
   })
 })
 
-test('topicStats covers every topic and sums to all keys', () => {
+test('filtering by topic covers every key exactly once', () => {
   const all = buildKeys('hr', CASES).length
-  const sum = topicStats({}, 'hr', CASES, NOW).reduce((a, t) => a + t.stats.total, 0)
+  const sum = TOPICS.reduce((a, topic) => a + buildKeys('hr', CASES, { topic }).length, 0)
   assert.equal(sum, all)
 })
 

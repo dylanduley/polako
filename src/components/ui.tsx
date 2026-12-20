@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import type { Gender } from '../engine/declension'
 import { LANGUAGE_NAMES } from '../data/vocab'
+import { Link } from '../router'
 import { useApp } from '../state'
 import { SECTION_THEME, type Section } from '../theme'
 
@@ -11,25 +12,46 @@ export const GENDER_LABELS: Record<Gender, string> = {
 }
 
 // ───────────── buttons ─────────────
-// "Tactile" buttons: a darker bottom border that collapses when pressed.
+// "Tactile" buttons: a darker bottom edge, and the whole button sinks slightly when pressed
+// (it never changes size, so nothing around it moves).
 
 const FOCUS = 'focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200'
 const PRESS = 'whitespace-nowrap transition active:translate-y-[2px] disabled:pointer-events-none disabled:opacity-50'
 
-export const btnPrimary =
-  `inline-flex items-center justify-center gap-2 rounded-2xl border-b-4 border-brand-800 bg-brand-600 px-5 py-2.5 font-extrabold tracking-wide text-white hover:bg-brand-500 ${PRESS} ${FOCUS}`
+type ButtonSize = 'md' | 'lg'
 
-export const btnSecondary =
-  `inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-stone-200 bg-white px-5 py-2 font-extrabold tracking-wide text-stone-600 hover:bg-stone-50 ${PRESS} ${FOCUS}`
+/**
+ * Shape, size and behaviour shared by every button; add a colour set. Each size sets its padding
+ * once, so callers never stack a second padding on top. Outlined buttons have a 2px side border,
+ * so they use 2px less vertical padding to end up the same height.
+ */
+export function buttonShape(size: ButtonSize = 'md', outlined = false): string {
+  const padding = size === 'lg' ? (outlined ? 'px-6 py-3 text-lg' : 'px-6 py-3.5 text-lg') : outlined ? 'px-5 py-2 text-base' : 'px-5 py-2.5 text-base'
+  return `inline-flex items-center justify-center gap-2 rounded-2xl border-b-4 font-extrabold tracking-wide ${outlined ? 'border-2' : ''} ${padding} ${PRESS} ${FOCUS}`
+}
 
-export const btnDanger =
-  `inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-rose-200 bg-white px-5 py-2 font-extrabold tracking-wide text-rose-600 hover:bg-rose-50 ${PRESS} ${FOCUS}`
+const BUTTON_COLOURS = {
+  primary: 'border-brand-800 bg-brand-600 text-white hover:bg-brand-500',
+  secondary: 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50',
+  danger: 'border-rose-200 bg-white text-rose-600 hover:bg-rose-50',
+} as const
+
+export function button(kind: keyof typeof BUTTON_COLOURS, size: ButtonSize = 'md'): string {
+  return `${buttonShape(size, kind !== 'primary')} ${BUTTON_COLOURS[kind]}`
+}
+
+export const btnPrimary = button('primary')
+export const btnSecondary = button('secondary')
+export const btnDanger = button('danger')
 
 export const linkClass = 'font-bold text-brand-600 underline-offset-2 hover:underline'
 
+const FIELD =
+  'rounded-xl border-2 border-stone-200 bg-white font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-brand-400'
 /** Text fields and selects. */
-export const inputClass =
-  'rounded-xl border-2 border-stone-200 bg-white px-3 py-2 font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-brand-400'
+export const inputClass = `${FIELD} px-3 py-2`
+/** A compact select, for toolbars and the header. */
+export const selectSmallClass = `${FIELD} py-1.5 pl-2 pr-1 text-sm`
 
 /** Toggleable filter chips. */
 export function chipClass(on: boolean): string {
@@ -74,12 +96,40 @@ export function PageHeader({ title, subtitle, action, section, children }: { tit
   )
 }
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-3xl border-2 border-stone-200 bg-white p-5 ${className}`}>{children}</section>
+/** The white card surface. Card uses it with standard padding; use it directly for other padding. */
+export const CARD = 'rounded-3xl border-2 border-stone-200 bg-white'
+
+/** "1 card", "2 cards". Pass the plural when it isn't just an added s. */
+export function plural(n: number, word: string, many = `${word}s`): string {
+  return `${n} ${n === 1 ? word : many}`
 }
 
-export function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="mb-3 text-xs font-extrabold uppercase tracking-widest text-stone-400">{children}</h2>
+/** Small uppercase label above a section or group. */
+export const LABEL = 'text-xs font-extrabold uppercase tracking-widest text-stone-400'
+
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <section className={`${CARD} p-5 ${className}`}>{children}</section>
+}
+
+/** Shown when a link points at a lesson, unit or word that does not exist. */
+export function NotFound({ what, backTo, backLabel }: { what: string; backTo: string; backLabel: string }) {
+  return (
+    <div className={`mx-auto max-w-md p-8 text-center ${CARD}`}>
+      <p className="text-xl font-black text-stone-900">{what} not found</p>
+      <p className="mt-1 text-stone-500">The link may be out of date.</p>
+      <Link to={backTo} className={`${btnPrimary} mt-5`}>
+        {backLabel}
+      </Link>
+    </div>
+  )
+}
+
+export function SectionTitle({ children, id }: { children: ReactNode; id?: string }) {
+  return (
+    <h2 id={id} className={`mb-3 ${LABEL}`}>
+      {children}
+    </h2>
+  )
 }
 
 type Tone = 'stone' | 'brand'
@@ -93,7 +143,17 @@ export function Badge({ children, tone = 'stone' }: { children: ReactNode; tone?
   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${TONES[tone]}`}>{children}</span>
 }
 
-export function ProgressBar({ value, max, label, className = 'bg-brand-500', size = 'md' }: { value: number; max: number; label: string; className?: string; size?: 'sm' | 'md' }) {
+/** `onColor` is for bars on a coloured band: a dark see-through track with a white fill. */
+export function ProgressBar({
+  value, max, label, className = 'bg-brand-500', onColor = false,
+}: {
+  value: number
+  max: number
+  label: string
+  /** Fill colour (ignored when onColor). */
+  className?: string
+  onColor?: boolean
+}) {
   const pct = max === 0 ? 0 : Math.round((value / max) * 100)
   return (
     <div
@@ -102,9 +162,12 @@ export function ProgressBar({ value, max, label, className = 'bg-brand-500', siz
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className={(size === 'sm' ? 'mt-2 h-1.5' : 'h-3') + ' w-full overflow-hidden rounded-full bg-stone-200'}
+      className={`w-full overflow-hidden rounded-full ${onColor ? 'h-2.5 bg-black/20' : 'h-3 bg-stone-200'}`}
     >
-      <div className={`h-full rounded-full transition-[width] duration-500 ${className}`} style={{ width: `${pct}%` }} />
+      <div
+        className={`h-full rounded-full transition-[width] duration-500 ${onColor ? 'bg-white/90' : className}`}
+        style={{ width: `${pct}%` }}
+      />
     </div>
   )
 }

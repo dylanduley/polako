@@ -6,7 +6,7 @@ import { dueItems, reviewableItems } from '../course/review'
 import { buildKeys, deckStats } from '../data/study'
 import { VARIANTS, VOCAB } from '../data/vocab'
 import type { Unit } from '../course/types'
-import { Icon, SECTION_ICON } from '../components/ui'
+import { CARD, Icon, LABEL, ProgressBar, SECTION_ICON, SectionTitle, linkClass, plural } from '../components/ui'
 import { JOURNEY, LANGUAGE_TINT, SECTION_THEME, UNIT, shade, tint, unitColor, unitVars, type Section } from '../theme'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { Link } from '../router'
@@ -14,19 +14,18 @@ import { LESSON_COUNT, useApp } from '../state'
 
 /** Home: a dashboard of what to do today. First-time visitors get an introduction instead. */
 export function Home() {
-  const { course, cardStates } = useApp()
-  const doneCount = Object.keys(course.done).filter((id) => COURSE.some((u) => u.lessons.some((l) => l.id === id))).length
+  const { lessonsDone, cardStates } = useApp()
   // A brand-new visitor has not done anything yet: introduce the app rather than show empty stats.
-  const brandNew = doneCount === 0 && Object.keys(cardStates).length === 0
+  const brandNew = lessonsDone === 0 && Object.keys(cardStates).length === 0
 
   return (
-      <div className="mx-auto max-w-5xl space-y-8">
-        {brandNew ? <Welcome /> : <Greeting />}
-        <ContinueCard started={!brandNew} />
-        {!brandNew && <StatsRow doneCount={doneCount} />}
-        <SectionTiles brandNew={brandNew} />
-        <CourseOverview brandNew={brandNew} />
-      </div>
+    <div className="mx-auto max-w-5xl space-y-8">
+      {brandNew ? <Welcome /> : <Greeting />}
+      <ContinueCard started={!brandNew} />
+      {!brandNew && <StatsRow />}
+      <SectionTiles brandNew={brandNew} />
+      <CourseOverview brandNew={brandNew} />
+    </div>
   )
 }
 
@@ -125,9 +124,7 @@ function ContinueCard({ started }: { started: boolean }) {
             {lesson.description} <span className="opacity-80">· {say(unit.native)}</span>
           </p>
           <div className="mt-4 flex max-w-xs items-center gap-3">
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-black/15">
-              <div className="h-full rounded-full bg-white/90" style={{ width: `${Math.round((done / unit.lessons.length) * 100)}%` }} />
-            </div>
+            <ProgressBar value={done} max={unit.lessons.length} label={`${unit.title} progress`} onColor />
             <span className="text-sm font-bold opacity-90">
               {done}/{unit.lessons.length}
             </span>
@@ -154,20 +151,20 @@ function ContinueCard({ started }: { started: boolean }) {
   )
 }
 
-function StatsRow({ doneCount }: { doneCount: number }) {
-  const { streak, course } = useApp()
+function StatsRow() {
+  const { streak, course, lessonsDone } = useApp()
   return (
     <div className="grid grid-cols-3 gap-3 sm:gap-4">
       <StatTile icon="flame" iconClass={streak > 0 ? 'text-orange-500' : 'text-orange-300'} tint="bg-orange-50" value={streak} label="day streak" />
       <StatTile icon="bolt" iconClass="text-linden-500" tint="bg-linden-50" value={course.xp} label="XP earned" />
-      <StatTile icon="trophy" iconClass="text-brand-600" tint="bg-brand-50" value={`${doneCount}/${LESSON_COUNT}`} label="lessons done" />
+      <StatTile icon="trophy" iconClass="text-brand-600" tint="bg-brand-50" value={`${lessonsDone}/${LESSON_COUNT}`} label="lessons done" />
     </div>
   )
 }
 
 function StatTile({ icon, iconClass, tint, value, label }: { icon: 'flame' | 'bolt' | 'trophy'; iconClass: string; tint: string; value: number | string; label: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-3xl border-2 border-stone-200 bg-white p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+    <div className={`flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${CARD}`}>
       <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${tint}`}>
         <Icon name={icon} filled={icon !== 'trophy'} size={26} className={iconClass} />
       </span>
@@ -204,19 +201,19 @@ function SectionTiles({ brandNew }: { brandNew: boolean }) {
   const tiles: Tile[] = [
     {
       section: 'review', to: '/review', title: 'Review',
-      status: reviewDue > 0 ? `${reviewDue} exercises from past lessons` : 'Nothing due right now',
+      status: reviewDue > 0 ? `${plural(reviewDue, 'exercise')} from past lessons` : 'Nothing due right now',
       blurb: 'Exercises from lessons you have done come back just before you forget them.',
       count: reviewDue,
     },
     {
       section: 'cards', to: '/cards', title: 'Flashcards',
-      status: cardsDue > 0 ? `${cardsDue} cards to study today` : 'All done for today',
+      status: cardsDue > 0 ? `${plural(cardsDue, 'card')} to study today` : 'All done for today',
       blurb: 'Spaced repetition for every word in the course.',
       count: cardsDue,
     },
     {
       section: 'cases', to: '/practice', title: 'Case trainer',
-      status: cases.due > 0 ? `${cases.due} endings due` : 'Drill the seven noun endings',
+      status: cases.due > 0 ? `${plural(cases.due, 'ending')} due` : 'Drill the seven noun endings',
       blurb: 'Drill the seven noun endings until they stick.',
       count: cases.due,
     },
@@ -231,9 +228,7 @@ function SectionTiles({ brandNew }: { brandNew: boolean }) {
 
   return (
     <section aria-labelledby="today-heading">
-      <h2 id="today-heading" className="mb-3 text-xs font-extrabold uppercase tracking-widest text-stone-400">
-        {brandNew ? 'Also in Polako' : 'Practice'}
-      </h2>
+      <SectionTitle id="today-heading">{brandNew ? 'Also in Polako' : 'Practice'}</SectionTitle>
       <ul className={`grid grid-cols-2 gap-3 sm:gap-4 ${shown.length === 4 ? 'lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
         {shown.map((tile, i) => {
           const t = SECTION_THEME[tile.section]
@@ -275,33 +270,30 @@ function SectionTiles({ brandNew }: { brandNew: boolean }) {
  * next unit fills in once a unit is done.
  */
 function CourseOverview({ brandNew }: { brandNew: boolean }) {
-  const { course } = useApp()
+  const { course, lessonsDone } = useApp()
   const next = nextLesson(COURSE, course)
   const warmUps = COURSE.filter((u) => u.optional)
   const units = COURSE.filter((u) => !u.optional)
   const rows = Math.ceil(units.length / 2)
-  // Count every lesson, warm-up included, so the total matches the Learn page.
-  const lessons = COURSE.reduce((n, u) => n + u.lessons.length, 0)
-  const lessonsDone = COURSE.reduce((n, u) => n + unitDone(u, course), 0)
-  const pct = lessons === 0 ? 0 : (lessonsDone / lessons) * 100
+  const pct = (lessonsDone / LESSON_COUNT) * 100
 
   return (
     <section aria-labelledby="course-heading">
       <div className="mb-3 flex items-baseline justify-between gap-4">
-        <h2 id="course-heading" className="text-xs font-extrabold uppercase tracking-widest text-stone-400">
+        <h2 id="course-heading" className={LABEL}>
           {brandNew ? `What you will learn · ${units.length} units` : 'Your course'}
         </h2>
-        <Link to="/learn" className="text-sm font-black text-brand-600 hover:underline">
+        <Link to="/learn" className={`${linkClass} text-sm`}>
           Open the full path
         </Link>
       </div>
 
-      <div className="rounded-3xl border-2 border-stone-200 bg-white p-2 sm:p-3">
+      <div className={`p-2 sm:p-3 ${CARD}`}>
         {/* The whole journey as one bar: the gradient shows through as lessons are done. */}
         <div className="px-3 pb-3 pt-2">
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="font-black text-stone-900">
-              {lessonsDone} of {lessons} lessons
+              {lessonsDone} of {LESSON_COUNT} lessons
             </span>
             <span className="font-bold text-stone-400">{brandNew ? 'From first words to all seven cases' : `${Math.round(pct)}%`}</span>
           </div>
@@ -309,7 +301,7 @@ function CourseOverview({ brandNew }: { brandNew: boolean }) {
             role="progressbar"
             aria-label="Course progress"
             aria-valuemin={0}
-            aria-valuemax={lessons}
+            aria-valuemax={LESSON_COUNT}
             aria-valuenow={lessonsDone}
             className="relative mt-2 h-2.5 overflow-hidden rounded-full"
             style={{ background: `linear-gradient(to right, ${JOURNEY.join(', ')})` }}

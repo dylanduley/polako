@@ -2,6 +2,9 @@ import type { NounSpec } from '../engine/declension'
 
 export type Variant = 'hr' | 'bs' | 'sr'
 
+/** Serbian can be shown in either script; Croatian and Bosnian are always Latin. */
+export type Script = 'latin' | 'cyrillic'
+
 /** The language's own name for itself. Shown under the English name, never on its own. */
 export const VARIANT_LABELS: Record<Variant, string> = {
   hr: 'Hrvatski',

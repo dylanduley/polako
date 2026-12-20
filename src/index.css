@@ -1,8 +1,5 @@
 @import "tailwindcss";
 
-/* Light theme only for now: dark: classes apply only under a .dark class we never set. */
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
   --font-sans: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -24,30 +21,24 @@
   --color-pine-50: #eff7f2;
   --color-pine-100: #d8ece0;
   --color-pine-200: #b2d8c1;
-  --color-pine-300: #84bf9c;
   --color-pine-500: #3f8f5f;
   --color-pine-600: #2f7a4f;
-  --color-pine-700: #25613f;
   --color-pine-800: #1d4b31;
 
   /* Terracotta: old-town roofs (Flashcards). */
   --color-terracotta-50: #fdf3ee;
   --color-terracotta-100: #fae1d4;
   --color-terracotta-200: #f3c1a8;
-  --color-terracotta-300: #ea9b76;
   --color-terracotta-500: #d0613a;
   --color-terracotta-600: #b54f2b;
-  --color-terracotta-700: #943f23;
   --color-terracotta-800: #76331f;
 
   /* Plum: šljiva orchards (Case trainer). */
   --color-plum-50: #f8f1f7;
   --color-plum-100: #efdeed;
   --color-plum-200: #ddbcd9;
-  --color-plum-300: #c592bf;
   --color-plum-500: #985091;
   --color-plum-600: #7f3f79;
-  --color-plum-700: #673363;
   --color-plum-800: #522a4f;
 
   /* Linden gold: lipa blossom (Words). Use dark text on it. */

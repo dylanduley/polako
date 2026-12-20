@@ -4,9 +4,9 @@ import { CASES, CASE_LABELS } from '../engine/declension'
 import { LANGUAGE_NAMES, type Variant } from '../data/vocab'
 import { buildKeys, deckStats } from '../data/study'
 import { ChipFilter } from '../components/ChipFilter'
-import { ScriptToggle } from '../components/VariantToggle'
+import { ScriptToggle } from '../components/ScriptToggle'
 import { LanguagePicker } from '../components/LanguagePicker'
-import { Card, PAGE, PageHeader, SectionTitle, btnDanger, btnSecondary } from '../components/ui'
+import { Card, PAGE, PageHeader, SectionTitle, btnDanger, btnSecondary, plural } from '../components/ui'
 import { useApp } from '../state'
 
 const VARIANT_NOTES: Record<Variant, string> = {
@@ -18,10 +18,9 @@ const VARIANT_NOTES: Record<Variant, string> = {
 export function Settings() {
   const {
     variant, chosenScript, setChosenScript,
-    enabledCases, toggleCase, enableAllCases, deck, resetProgress, course, resetCourse, cardStates, resetFlashcards,
+    enabledCases, toggleCase, enableAllCases, deck, resetProgress, course, lessonsDone, resetCourse, cardStates, resetFlashcards,
   } = useApp()
   const cardsStudied = Object.keys(cardStates).length
-  const lessonsDone = Object.keys(course.done).length
 
   const started = deckStats(deck, buildKeys(variant, CASES), Date.now()).started
 
@@ -68,7 +67,7 @@ export function Settings() {
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-extrabold text-stone-800">Course</p>
-            <p className="text-sm text-stone-500">{lessonsDone} lessons done · {course.xp} XP</p>
+            <p className="text-sm text-stone-500">{plural(lessonsDone, 'lesson')} done · {course.xp} XP</p>
           </div>
           <button type="button" onClick={confirmCourseReset} disabled={lessonsDone === 0 && course.xp === 0} className={`${btnDanger} sm:w-52`}>
             Reset course
@@ -77,7 +76,7 @@ export function Settings() {
         <div className="mt-4 flex flex-col gap-4 border-t-2 border-stone-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-extrabold text-stone-800">Case trainer</p>
-            <p className="text-sm text-stone-500">{started === 0 ? 'Not started yet' : `${started} forms started`}</p>
+            <p className="text-sm text-stone-500">{started === 0 ? 'Not started yet' : `${plural(started, 'form')} started`}</p>
           </div>
           <button type="button" onClick={confirmReset} disabled={started === 0} className={`${btnDanger} sm:w-52`}>
             Reset case trainer
@@ -86,7 +85,7 @@ export function Settings() {
         <div className="mt-4 flex flex-col gap-4 border-t-2 border-stone-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-extrabold text-stone-800">Flashcards</p>
-            <p className="text-sm text-stone-500">{cardsStudied === 0 ? 'Not started yet' : `${cardsStudied} cards studied`}</p>
+            <p className="text-sm text-stone-500">{cardsStudied === 0 ? 'Not started yet' : `${plural(cardsStudied, 'card')} studied`}</p>
           </div>
           <button
             type="button"
@@ -117,9 +116,12 @@ function Backup() {
 
   function exportData() {
     const data: Record<string, unknown> = {}
-    for (let i = 0; i < window.localStorage.length; i++) {
-      const key = window.localStorage.key(i)
-      if (key?.startsWith(STORAGE_PREFIX)) data[key] = JSON.parse(window.localStorage.getItem(key) ?? 'null')
+    for (const key of polakoKeys()) {
+      try {
+        data[key] = JSON.parse(window.localStorage.getItem(key) ?? 'null')
+      } catch {
+        // Not something this app wrote: leave it out.
+      }
     }
     const blob = new Blob([JSON.stringify({ app: 'polako', version: 1, exported: new Date().toISOString(), data }, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -127,15 +129,18 @@ function Backup() {
     a.href = url
     a.download = `polako-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
-    URL.revokeObjectURL(url)
+    // Some browsers start the download after this returns, so free the file a moment later.
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
     setMessage('Backup downloaded.')
   }
 
   async function importData(file: File) {
     try {
       const parsed = JSON.parse(await file.text())
-      if (parsed?.app !== 'polako' || typeof parsed.data !== 'object') throw new Error('not a Polako backup')
+      if (parsed?.app !== 'polako' || typeof parsed.data !== 'object' || parsed.data === null) throw new Error('not a Polako backup')
       if (!window.confirm('Replace all progress on this device with the backup? This cannot be undone.')) return
+      // Replace, not merge: clear this app's data first so nothing from before is left behind.
+      for (const key of polakoKeys()) window.localStorage.removeItem(key)
       for (const [key, value] of Object.entries(parsed.data as Record<string, unknown>)) {
         if (key.startsWith(STORAGE_PREFIX)) window.localStorage.setItem(key, JSON.stringify(value))
       }
@@ -172,4 +177,14 @@ function Backup() {
       {message && <p className="mt-3 text-sm font-bold text-stone-500">{message}</p>}
     </Card>
   )
+}
+
+/** Every localStorage key this app uses. */
+function polakoKeys(): string[] {
+  const keys: string[] = []
+  for (let i = 0; i < window.localStorage.length; i++) {
+    const key = window.localStorage.key(i)
+    if (key?.startsWith(STORAGE_PREFIX)) keys.push(key)
+  }
+  return keys
 }

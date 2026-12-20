@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { LANGUAGE_NAMES, VARIANTS, type Variant } from '../data/vocab'
 import { Link, useRoute } from '../router'
 import { useApp } from '../state'
-import { Icon, SECTION_ICON } from './ui'
+import { Icon, LABEL, SECTION_ICON, selectSmallClass } from './ui'
 import { SECTION_THEME, type Section } from '../theme'
 
 /** `label` fits the phone tab bar; `long` is used where there is room; `hint` is the tooltip. */
@@ -88,12 +88,12 @@ export function Layout({ children }: { children: ReactNode }) {
               <span className="font-bold opacity-80">XP</span>
             </span>
             <label className="ml-1 flex items-center gap-2" title="The standard you are learning. Every lesson, word and table follows it.">
-              <span className="hidden text-xs font-extrabold uppercase tracking-widest text-stone-400 sm:inline lg:hidden">Learning</span>
+              <span className={`hidden sm:inline lg:hidden ${LABEL}`}>Learning</span>
               <span className="sr-only sm:hidden lg:inline">Learning</span>
               <select
                 value={variant}
                 onChange={(e) => setVariant(e.target.value as Variant)}
-                className="rounded-xl border-2 border-stone-200 bg-white py-1.5 pl-2 pr-1 text-sm font-bold text-stone-700 focus:border-brand-400 focus:outline-none"
+                className={selectSmallClass}
               >
                 {VARIANTS.map((v) => (
                   <option key={v} value={v}>

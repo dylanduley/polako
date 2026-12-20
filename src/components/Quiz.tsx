@@ -40,14 +40,14 @@ export function Quiz({ filter }: { filter: StudyFilter }) {
       <Card className="text-center">
         {keys.length === 0 ? (
           <>
-            <p className="text-lg font-semibold">Nothing to practise here</p>
+            <p className="text-xl font-black text-stone-900">Nothing to practise here</p>
             <p className="mt-1 text-stone-600">
               No forms match your filters. <Link to="/settings" className={linkClass}>Check your cases in Settings</Link>.
             </p>
           </>
         ) : (
           <>
-            <p className="text-lg font-semibold">You are all caught up 🎉</p>
+            <p className="text-xl font-black text-stone-900">You are all caught up</p>
             <p className="mt-1 text-stone-600">
               {upcoming ? `Your next review is ${formatWait(upcoming - now)}.` : 'Nothing is due right now.'}
             </p>

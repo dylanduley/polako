@@ -98,7 +98,6 @@ export interface MatchStep {
 }
 
 export type Step = TeachStep | ChoiceStep | FillStep | TypeStep | BuildStep | MatchStep | WriteStep
-export type ExerciseStep = Exclude<Step, TeachStep>
 
 export interface Lesson {
   id: string

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Verdict } from '../engine/answer'
 import { checkAnswer, checkWriting, sentenceTiles, shuffle, wordCount } from '../course/check'
 import { pick, type BuildStep, type ChoiceStep, type FillStep, type MatchStep, type Text, type TypeStep, type WriteStep } from '../course/types'
 import { useApp } from '../state'
-import { Rich } from './ui'
+import { CARD, Rich } from './ui'
 
 export interface Result {
   /** partial: a writing task that is missing some required elements (never counted as wrong). */
@@ -72,9 +72,10 @@ function useNumberKeys(count: number, enabled: boolean, choose: (i: number) => v
   }, [count, enabled])
 }
 
-function optionClass(state: 'idle' | 'selected' | 'right' | 'wrong' | 'dim') {
+/** Answer buttons. `compact` fits the button to its text (fill-in-the-gap options sit in a row). */
+function optionClass(state: 'idle' | 'selected' | 'right' | 'wrong' | 'dim' | 'matched', compact = false) {
   const base =
-    'flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-3.5 text-left text-lg font-bold transition active:translate-y-[2px] disabled:active:translate-y-0 '
+    `flex items-center gap-3 rounded-2xl border-2 border-b-4 py-3.5 text-left text-lg font-bold transition active:translate-y-[2px] disabled:active:translate-y-0 ${compact ? 'w-auto px-6' : 'w-full px-4'} `
   switch (state) {
     case 'selected':
       return base + 'border-brand-400 bg-brand-50 text-brand-800'
@@ -84,6 +85,8 @@ function optionClass(state: 'idle' | 'selected' | 'right' | 'wrong' | 'dim') {
       return base + 'border-rose-400 bg-rose-50 text-rose-800 animate-shake'
     case 'dim':
       return base + 'border-stone-200 bg-white text-stone-400'
+    case 'matched':
+      return base + 'border-stone-100 bg-stone-50 text-stone-300'
     default:
       return base + 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
   }
@@ -110,15 +113,11 @@ export function ChoiceExercise({ step, result, onReady }: ExerciseProps<ChoiceSt
   // Show the options in a random order: in the course data the answer is often listed first.
   const [order] = useState(() => shuffle(step.options.map((_, i) => i)))
   const label = (t: Text) => (step.lang === 'target' ? say(t) : pick(t, variant))
+  const correct = label(step.options[step.answer])
 
   useEffect(() => {
-    onReady(
-      selected === null
-        ? null
-        : () => ({ verdict: selected === step.answer ? 'correct' : 'wrong', correct: label(step.options[step.answer]) }),
-    )
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected])
+    onReady(selected === null ? null : () => ({ verdict: selected === step.answer ? 'correct' : 'wrong', correct }))
+  }, [selected, step.answer, correct, onReady])
 
   useNumberKeys(step.options.length, !result, (k) => setSelected(order[k]))
 
@@ -159,19 +158,11 @@ export function FillExercise({ step, result, onReady }: ExerciseProps<FillStep>)
   // Show the options in a random order: in the course data the answer is often listed first.
   const [order] = useState(() => shuffle(step.options.map((_, i) => i)))
 
+  const correct = joinSentence(say(step.before), say(step.options[step.answer]), say(step.after))
+
   useEffect(() => {
-    onReady(
-      selected === null
-        ? null
-        : () => {
-            const before = say(step.before)
-            const after = say(step.after)
-            const word = say(step.options[step.answer])
-            return { verdict: selected === step.answer ? 'correct' : 'wrong', correct: joinSentence(before, word, after) }
-          },
-    )
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected])
+    onReady(selected === null ? null : () => ({ verdict: selected === step.answer ? 'correct' : 'wrong', correct }))
+  }, [selected, step.answer, correct, onReady])
 
   useNumberKeys(step.options.length, !result, (k) => setSelected(order[k]))
 
@@ -182,7 +173,7 @@ export function FillExercise({ step, result, onReady }: ExerciseProps<FillStep>)
   return (
     <div className="space-y-6">
       <Prompt text="Fill in the gap" />
-      <div className="rounded-3xl border-2 border-stone-200 bg-white p-6">
+      <div className={`p-6 ${CARD}`}>
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-3 text-2xl font-extrabold text-stone-900 sm:text-3xl">
           {say(step.before) && <span>{say(step.before)}</span>}
           <span
@@ -206,7 +197,7 @@ export function FillExercise({ step, result, onReady }: ExerciseProps<FillStep>)
               type="button"
               disabled={!!result}
               onClick={() => setSelected(i)}
-              className={optionClass(state).replace('w-full', 'w-auto') + ' px-6'}
+              className={optionClass(state, true)}
             >
               {say(o)}
             </button>
@@ -234,8 +225,7 @@ export function TypeExercise({ step, result, onReady }: ExerciseProps<TypeStep>)
   useEffect(() => {
     const accepted = step.answers.map((a) => pick(a, variant))
     onReady(value.trim() === '' ? null : () => ({ verdict: checkAnswer(value, accepted), correct: say(step.answers[0]) }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+  }, [value, step.answers, variant, say, onReady])
 
   function insert(ch: string) {
     const el = input.current
@@ -307,22 +297,22 @@ interface Tile {
 
 export function BuildExercise({ step, result, onReady }: ExerciseProps<BuildStep>) {
   const { say, variant } = useApp()
-  const bank = useMemo<Tile[]>(() => {
+  // Shuffled once, when the exercise appears.
+  const [bank] = useState<Tile[]>(() => {
     const words = [...sentenceTiles(say(step.answers[0])), ...step.extra.map((e) => say(e))]
     return shuffle(words).map((text, id) => ({ id, text }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  })
   const [chosen, setChosen] = useState<number[]>([])
 
   useEffect(() => {
     const accepted = step.answers.map((a) => pick(a, variant))
     const sentence = chosen.map((id) => bank[id].text).join(' ')
     onReady(chosen.length === 0 ? null : () => ({ verdict: checkAnswer(sentence, accepted), correct: say(step.answers[0]) }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chosen])
+  }, [chosen, bank, step.answers, variant, say, onReady])
 
-  const tileClass =
-    'rounded-xl border-2 border-b-4 border-stone-200 bg-white px-3.5 py-2 text-lg font-bold text-stone-800 transition hover:bg-stone-50 active:translate-y-[2px] animate-pop'
+  // Word tiles: the same shape in the answer line and in the bank; placed tiles pop in.
+  const tile = 'rounded-xl border-2 border-b-4 px-3.5 py-2 text-lg font-bold'
+  const tileClass = `${tile} border-stone-200 bg-white text-stone-800 transition hover:bg-stone-50 active:translate-y-[2px]`
 
   return (
     <div className="space-y-6">
@@ -349,7 +339,7 @@ export function BuildExercise({ step, result, onReady }: ExerciseProps<BuildStep
             type="button"
             disabled={!!result}
             onClick={() => setChosen((c) => c.filter((x) => x !== id))}
-            className={tileClass}
+            className={`${tileClass} animate-pop`}
           >
             {bank[id].text}
           </button>
@@ -366,9 +356,7 @@ export function BuildExercise({ step, result, onReady }: ExerciseProps<BuildStep
               disabled={used || !!result}
               onClick={() => setChosen((c) => [...c, tile.id])}
               className={
-                used
-                  ? 'rounded-xl border-2 border-stone-200 bg-stone-200 px-3.5 py-2 text-lg font-bold text-transparent'
-                  : tileClass.replace(' animate-pop', '')
+                used ? `${tile} border-stone-200 bg-stone-200 text-transparent` : tileClass
               }
               aria-hidden={used}
             >
@@ -392,35 +380,43 @@ export function MatchExercise({ step, result, onDone }: ExerciseProps<MatchStep>
   const [matched, setMatched] = useState<number[]>([])
   const [wrong, setWrong] = useState<[number, number] | null>(null)
   const [mistakes, setMistakes] = useState(0)
+  const resetTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(resetTimer.current), [])
 
-  useEffect(() => {
-    if (left === null || right === null) return
-    if (left === right) {
-      const next = [...matched, left]
+  /** Picks an item on one side; once both sides have a pick, checks the pair. */
+  function choose(side: 'left' | 'right', i: number) {
+    const l = side === 'left' ? i : left
+    const r = side === 'right' ? i : right
+    if (l === null || r === null) {
+      if (side === 'left') setLeft(i)
+      else setRight(i)
+      return
+    }
+    if (l === r) {
+      const next = [...matched, l]
       setMatched(next)
       setLeft(null)
       setRight(null)
-      if (next.length === step.pairs.length) {
-        onDone({ verdict: 'correct', correct: '', perfect: mistakes === 0 })
-      }
-    } else {
-      setWrong([left, right])
-      setMistakes((m) => m + 1)
-      const t = setTimeout(() => {
-        setWrong(null)
-        setLeft(null)
-        setRight(null)
-      }, 450)
-      return () => clearTimeout(t)
+      if (next.length === step.pairs.length) onDone({ verdict: 'correct', correct: '', perfect: mistakes === 0 })
+      return
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [left, right])
+    // A wrong pair flashes red, then both picks clear.
+    setLeft(l)
+    setRight(r)
+    setWrong([l, r])
+    setMistakes((m) => m + 1)
+    resetTimer.current = window.setTimeout(() => {
+      setWrong(null)
+      setLeft(null)
+      setRight(null)
+    }, 450)
+  }
 
   function cls(i: number, side: 'left' | 'right') {
     const isMatched = matched.includes(i)
     const isSelected = side === 'left' ? left === i : right === i
     const isWrong = wrong !== null && (side === 'left' ? wrong[0] === i : wrong[1] === i)
-    if (isMatched) return optionClass('dim').replace('text-stone-400', 'text-stone-300 border-stone-100 bg-stone-50') + ' justify-center'
+    if (isMatched) return optionClass('matched') + ' justify-center'
     if (isWrong) return optionClass('wrong') + ' justify-center'
     if (isSelected) return optionClass('selected') + ' justify-center'
     return optionClass('idle') + ' justify-center'
@@ -434,14 +430,14 @@ export function MatchExercise({ step, result, onDone }: ExerciseProps<MatchStep>
       <div className="grid grid-cols-2 gap-3">
         <div className="grid gap-3">
           {leftOrder.map((i) => (
-            <button key={i} type="button" disabled={locked || matched.includes(i)} onClick={() => setLeft(i)} className={cls(i, 'left')}>
+            <button key={i} type="button" disabled={locked || matched.includes(i)} onClick={() => choose('left', i)} className={cls(i, 'left')}>
               {say(step.pairs[i][0])}
             </button>
           ))}
         </div>
         <div className="grid gap-3">
           {rightOrder.map((i) => (
-            <button key={i} type="button" disabled={locked || matched.includes(i)} onClick={() => setRight(i)} className={cls(i, 'right')}>
+            <button key={i} type="button" disabled={locked || matched.includes(i)} onClick={() => choose('right', i)} className={cls(i, 'right')}>
               {step.pairs[i][1]}
             </button>
           ))}
@@ -471,8 +467,7 @@ export function WriteExercise({ step, result, onReady }: ExerciseProps<WriteStep
             }
           },
     )
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+  }, [value, step, say, onReady])
 
   return (
     <div className="space-y-6">

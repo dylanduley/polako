@@ -2,11 +2,11 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 import { CASES, type Case } from './engine/declension'
 import { newCard, review, type Deck, type Quality } from './engine/srs'
 import { toCyrillic } from './engine/transliterate'
-import type { Variant } from './data/vocab'
-import type { Script } from './components/VariantToggle'
+import type { Script, Variant } from './data/vocab'
 import { COURSE } from './course/content'
 import {
-  EMPTY_PROGRESS, completeLesson, currentStreak, dayKey, practisedToday, recordActivity, xpFor, type CourseProgress,
+  EMPTY_PROGRESS, XP_PERFECT_BONUS, completeLesson, currentStreak, dayKey, practisedToday, recordActivity, unitDone, xpFor,
+  type CourseProgress,
 } from './course/progress'
 import { XP_PER_REVIEW, scheduleReview } from './course/review'
 import {
@@ -40,6 +40,8 @@ interface AppState {
 
   // Course
   course: CourseProgress
+  /** Lessons finished, out of LESSON_COUNT. */
+  lessonsDone: number
   streak: number
   doneToday: boolean
   /** Records a finished lesson and returns the XP earned. */
@@ -124,7 +126,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   )
   const finishReview = useCallback(
     (accuracy: number) => {
-      const xp = XP_PER_REVIEW + (accuracy >= 1 ? 5 : 0)
+      const xp = XP_PER_REVIEW + (accuracy >= 1 ? XP_PERFECT_BONUS : 0)
       setCourse((p) => recordActivity(p, xp, dayKey(new Date())))
       return xp
     },
@@ -159,17 +161,19 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setDaily({ day: '', newSeen: 0 })
   }, [setCardStates, setDaily])
 
+  const lessonsDone = useMemo(() => COURSE.reduce((n, unit) => n + unitDone(unit, course), 0), [course])
+
   const value = useMemo<AppState>(
     () => ({
       variant, setVariant, script, chosenScript, setChosenScript, show, say,
       enabledCases, toggleCase, enableAllCases, deck, recordReview, resetProgress,
-      course, streak: currentStreak(course, today), doneToday: practisedToday(course, today), finishLesson, resetCourse,
+      course, lessonsDone, streak: currentStreak(course, today), doneToday: practisedToday(course, today), finishLesson, resetCourse,
       reviewDeck, recordExercise, finishReview,
       cardStates, flashSettings, setFlashSettings, daily, gradeCard, customCards, addCustomCard, removeCustomCard,
       finishFlashcards, resetFlashcards,
     }),
     [variant, setVariant, script, chosenScript, setChosenScript, show, say, enabledCases, toggleCase,
-      enableAllCases, deck, recordReview, resetProgress, course, today, finishLesson, resetCourse,
+      enableAllCases, deck, recordReview, resetProgress, course, lessonsDone, today, finishLesson, resetCourse,
       reviewDeck, recordExercise, finishReview, cardStates, flashSettings, setFlashSettings, daily, gradeCard,
       customCards, addCustomCard, removeCustomCard, finishFlashcards, resetFlashcards],
   )

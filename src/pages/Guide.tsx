@@ -1,6 +1,6 @@
 import { COURSE } from '../course/content'
 import { TeachCard } from '../components/TeachCard'
-import { Icon, PAGE, btnPrimary, linkClass } from '../components/ui'
+import { CARD, Icon, NotFound, PAGE, btnPrimary } from '../components/ui'
 import { UNIT, unitVars } from '../theme'
 import { Link } from '../router'
 import { useApp } from '../state'
@@ -12,10 +12,7 @@ export function Guide({ unitId }: { unitId: string }) {
 
   if (!unit) {
     return (
-      <div className="mx-auto max-w-3xl text-center">
-        <p className="text-xl font-black">Unit not found</p>
-        <Link to="/learn" className={linkClass}>Back to the course</Link>
-      </div>
+      <NotFound what="Unit" backTo="/learn" backLabel="Back to the course" />
     )
   }
 
@@ -42,7 +39,7 @@ export function Guide({ unitId }: { unitId: string }) {
           <div className="space-y-4">
             {lesson.steps.map((step, j) =>
               step.kind === 'teach' ? (
-                <div key={j} className="rounded-3xl border-2 border-stone-200 bg-white p-5 sm:p-6">
+                <div key={j} className={`p-5 sm:p-6 ${CARD}`}>
                   <TeachCard step={step} compact />
                 </div>
               ) : null,

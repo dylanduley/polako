@@ -8,7 +8,7 @@ import {
   type Num,
 } from '../engine/declension'
 import { toCyrillic } from '../engine/transliterate'
-import type { Script } from './VariantToggle'
+import type { Script } from '../data/vocab'
 
 interface Props {
   noun: NounSpec

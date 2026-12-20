@@ -5,7 +5,7 @@ import { isReviewable, qualityFor, reviewKey } from '../course/review'
 import type { Lesson, Unit } from '../course/types'
 import type { Result } from '../components/exercises'
 import { Session, SummaryScreen } from '../components/Session'
-import { Icon, btnPrimary, btnSecondary } from '../components/ui'
+import { Icon, NotFound, btnPrimary, btnSecondary } from '../components/ui'
 import { UNIT, unitVars } from '../theme'
 import { Link } from '../router'
 import { useApp } from '../state'
@@ -14,11 +14,8 @@ export function LessonPage({ id }: { id: string }) {
   const found = findLesson(COURSE, id)
   if (!found) {
     return (
-      <div className="grid min-h-screen place-items-center p-6 text-center">
-        <div>
-          <p className="text-xl font-black">Lesson not found</p>
-          <Link to="/learn" className={`${btnPrimary} mt-4`}>Back to the course</Link>
-        </div>
+      <div className="grid min-h-screen place-items-center p-6">
+        <NotFound what="Lesson" backTo="/learn" backLabel="Back to the course" />
       </div>
     )
   }

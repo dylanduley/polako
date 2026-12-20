@@ -212,5 +212,3 @@ export const FOOD_MORE = wordLesson('words-food', 'More food', 'Fruit, vegetable
   ['sladoled', 'ice cream'],
   ['čokolada', 'chocolate'],
 ])
-
-export const WORD_LESSONS = [ADJECTIVES, BODY, CLOTHES, ANIMALS, COMMON_VERBS, TIME_WORDS, PLACES, FOOD_MORE]

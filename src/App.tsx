@@ -16,7 +16,15 @@ import { Words } from './pages/Words'
 import { useRoute } from './router'
 import { AppStateProvider } from './state'
 
-const param = (path: string, prefix: string) => decodeURIComponent(path.slice(prefix.length))
+/** The id after a route prefix. A malformed link (a stray %) is used as-is rather than crashing. */
+function param(path: string, prefix: string): string {
+  const raw = path.slice(prefix.length)
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
 
 function titleFor(path: string): string {
   if (path.startsWith('/lesson/')) return findLesson(COURSE, param(path, '/lesson/'))?.lesson.title ?? 'Lesson'

@@ -1,6 +1,6 @@
 import { practicableCases, type Case, type Num } from '../engine/declension'
 import type { Deck } from '../engine/srs'
-import { TOPICS, VOCAB, resolve, type Topic, type Variant } from './vocab'
+import { VOCAB, resolve, type Topic, type Variant } from './vocab'
 
 /** A form counts as "known" after this many successful reviews in a row. */
 export const KNOWN_REPS = 3
@@ -60,20 +60,6 @@ export function deckStats(deck: Deck, keys: readonly string[], now: number): Sta
     if (card.due <= now) due++
   }
   return { total: keys.length, started, known, learning: started - known, due, fresh: keys.length - started }
-}
-
-export interface TopicStats {
-  topic: Topic
-  words: number
-  stats: Stats
-}
-
-export function topicStats(deck: Deck, variant: Variant, enabled: readonly Case[], now: number): TopicStats[] {
-  return TOPICS.map((topic) => ({
-    topic,
-    words: VOCAB.filter((e) => e.topic === topic).length,
-    stats: deckStats(deck, buildKeys(variant, enabled, { topic }), now),
-  }))
 }
 
 /** Earliest due time among cards already started, or null if there are none. */

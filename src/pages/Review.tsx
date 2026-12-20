@@ -4,7 +4,7 @@ import { REVIEW_SIZE, dueItems, nextReviewDue, qualityFor, reviewableItems, type
 import { formatWait } from '../data/study'
 import type { Result } from '../components/exercises'
 import { Session, SummaryScreen } from '../components/Session'
-import { Badge, Icon, btnPrimary, btnSecondary } from '../components/ui'
+import { Badge, Icon, btnPrimary, btnSecondary, plural } from '../components/ui'
 import { Link } from '../router'
 import { useApp } from '../state'
 
@@ -56,7 +56,7 @@ export function ReviewPage() {
           iconClass="bg-brand-500 border-brand-700"
           eyebrow="Review complete"
           eyebrowClass="text-brand-600"
-          title={`${items.length} exercises reviewed`}
+          title={`${plural(items.length, 'exercise')} reviewed`}
           message="Each one is now scheduled to come back just before you would forget it."
           stats={[
             { label: 'XP earned', value: `+${xp}`, icon: 'bolt', tone: 'text-linden-500' },

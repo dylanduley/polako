@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { toCyrillic, toLatin, hasCyrillic } from './transliterate'
+import { toCyrillic, toLatin } from './transliterate'
 
 test('Latin -> Cyrillic: basics', () => {
   assert.equal(toCyrillic('grad'), 'град')
@@ -50,9 +50,4 @@ test('round trip over ordinary words', () => {
   for (const w of words) {
     assert.equal(toLatin(toCyrillic(w)), w)
   }
-})
-
-test('hasCyrillic', () => {
-  assert.equal(hasCyrillic('град'), true)
-  assert.equal(hasCyrillic('grad'), false)
 })

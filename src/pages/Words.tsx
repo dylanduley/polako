@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { normalize, stripDiacritics } from '../engine/answer'
 import { TOPICS, TOPIC_LABELS, VOCAB, resolve, type Entry, type Topic } from '../data/vocab'
-import { Badge, Card, GENDER_LABELS, PAGE, PageHeader, chipClass, inputClass } from '../components/ui'
+import { Badge, CARD, Card, GENDER_LABELS, PAGE, PageHeader, SectionTitle, chipClass, inputClass } from '../components/ui'
 import { Link } from '../router'
 import { useApp } from '../state'
 
@@ -58,10 +58,8 @@ export function Words() {
         <div className="space-y-8">
           {visibleTopics.map((t) => (
             <section key={t} aria-labelledby={`topic-${t}`}>
-              <h2 id={`topic-${t}`} className="mb-3 text-xs font-extrabold uppercase tracking-widest text-stone-400">
-                {TOPIC_LABELS[t]}
-              </h2>
-              <ul className="divide-y-2 divide-stone-100 overflow-hidden rounded-3xl border-2 border-stone-200 bg-white">
+              <SectionTitle id={`topic-${t}`}>{TOPIC_LABELS[t]}</SectionTitle>
+              <ul className={`divide-y-2 divide-stone-100 overflow-hidden ${CARD}`}>
                 {results
                   .filter((e) => e.topic === t)
                   .map((e) => {

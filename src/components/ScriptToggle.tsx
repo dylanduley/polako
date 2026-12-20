@@ -1,4 +1,4 @@
-export type Script = 'latin' | 'cyrillic'
+import type { Script } from '../data/vocab'
 
 interface SegmentedProps<T extends string> {
   label: string
@@ -8,6 +8,7 @@ interface SegmentedProps<T extends string> {
   disabled?: boolean
 }
 
+/** A small row of options where exactly one is chosen. */
 function Segmented<T extends string>({ label, value, options, onChange, disabled = false }: SegmentedProps<T>) {
   return (
     <div
@@ -43,6 +44,7 @@ const SCRIPT_OPTIONS = [
   { value: 'cyrillic', label: 'Ћирилица' },
 ] as const
 
+/** Latin or Cyrillic, for Serbian. */
 export function ScriptToggle(props: { value: Script; onChange: (s: Script) => void; disabled?: boolean }) {
   return <Segmented label="Script" options={SCRIPT_OPTIONS} {...props} />
 }

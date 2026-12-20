@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { COURSE } from '../course/content'
 import { lessonStatus, unitDone, unitLabel, type LessonStatus } from '../course/progress'
 import type { Lesson, Unit } from '../course/types'
-import { Icon, PAGE, PageHeader } from '../components/ui'
+import { Icon, PAGE, PageHeader, ProgressBar } from '../components/ui'
 import { UNIT, unitVars } from '../theme'
 import { Link, navigate } from '../router'
 import { LESSON_COUNT, useApp } from '../state'
@@ -25,9 +25,8 @@ const POSITION = new Map(COURSE.flatMap((u) => u.lessons).map((l, n) => [l.id, n
 
 /** The course path: every unit and lesson. `?unit=` scrolls to a unit (links from the dashboard). */
 export function Learn({ params }: { params: URLSearchParams }) {
-  const { course } = useApp()
+  const { lessonsDone } = useApp()
   const [open, setOpen] = useState<string | null>(null)
-  const doneCount = Object.keys(course.done).filter((id) => COURSE.some((u) => u.lessons.some((l) => l.id === id))).length
   const focusUnit = params.get('unit')
 
   useEffect(() => {
@@ -42,17 +41,10 @@ export function Learn({ params }: { params: URLSearchParams }) {
       <PageHeader
         section="learn"
         title="Learn"
-        subtitle={`${doneCount} of ${LESSON_COUNT} lessons done. Tap a lesson to start.`}
+        subtitle={`${lessonsDone} of ${LESSON_COUNT} lessons done. Tap a lesson to start.`}
       >
-        <div
-          role="progressbar"
-          aria-label="Course progress"
-          aria-valuemin={0}
-          aria-valuemax={LESSON_COUNT}
-          aria-valuenow={doneCount}
-          className="mt-4 h-2.5 overflow-hidden rounded-full bg-black/20"
-        >
-          <div className="h-full rounded-full bg-white/90" style={{ width: `${Math.round((doneCount / LESSON_COUNT) * 100)}%` }} />
+        <div className="mt-4">
+          <ProgressBar value={lessonsDone} max={LESSON_COUNT} label="Course progress" onColor />
         </div>
       </PageHeader>
       <div className="space-y-12">
@@ -167,10 +159,13 @@ function LessonNode({
       </div>
 
       {isOpen && (
+        // The wrapper holds the sideways position and the card inside does the pop-in animation.
+        // Both use CSS transform, so on one element the animation would override the position and
+        // the card would jump sideways once the animation ended.
+        <div className="mt-3 w-full max-w-xs" style={{ transform: `translateX(${offset / 2}px)` }}>
         <div
-          style={{ transform: `translateX(${offset / 2}px)` }}
           className={
-            'mt-3 w-full max-w-xs animate-pop rounded-3xl p-5 text-left ' +
+            'w-full animate-pop rounded-3xl p-5 text-left ' +
             (status === 'locked' ? 'border-2 border-stone-200 bg-white text-stone-600' : UNIT.band)
           }
         >
@@ -191,6 +186,7 @@ function LessonNode({
           >
             {status === 'done' ? 'Practise again' : status === 'locked' ? 'Jump ahead' : 'Start lesson'}
           </button>
+        </div>
         </div>
       )}
     </li>

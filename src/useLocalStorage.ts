@@ -5,7 +5,13 @@ export function useLocalStorage<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => {
     try {
       const raw = window.localStorage.getItem(key)
-      return raw ? (JSON.parse(raw) as T) : initial
+      if (!raw) return initial
+      const saved: unknown = JSON.parse(raw)
+      // Data saved by an older version may lack fields added since: fill them from the defaults.
+      if (isPlainObject(initial) && isPlainObject(saved)) return { ...initial, ...saved } as T
+      // A saved value of the wrong shape (an object where a list is expected, say) is ignored.
+      if (Array.isArray(initial) !== Array.isArray(saved) || typeof saved !== typeof initial) return initial
+      return saved as T
     } catch {
       return initial
     }
@@ -20,4 +26,8 @@ export function useLocalStorage<T>(key: string, initial: T) {
   }, [key, value])
 
   return [value, setValue] as const
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

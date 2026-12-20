@@ -1,6 +1,6 @@
 import { LANGUAGE_NAMES, TOPIC_LABELS, VOCAB, resolve, type Variant } from '../data/vocab'
 import { CaseTable } from '../components/CaseTable'
-import { Badge, Card, Icon, GENDER_LABELS, PAGE, SectionTitle, btnPrimary, linkClass } from '../components/ui'
+import { Badge, Card, GENDER_LABELS, Icon, NotFound, PAGE, SectionTitle, btnPrimary } from '../components/ui'
 import { Link } from '../router'
 import { useApp } from '../state'
 
@@ -12,10 +12,7 @@ export function WordDetail({ id }: { id: string }) {
 
   if (!entry) {
     return (
-      <Card className="text-center">
-        <p className="text-lg font-semibold">Word not found</p>
-        <p className="mt-2"><Link to="/words" className={linkClass}>Back to all words</Link></p>
-      </Card>
+      <NotFound what="Word" backTo="/words" backLabel="Back to all words" />
     )
   }
 

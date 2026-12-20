@@ -7,7 +7,7 @@ import {
 import { dayKey } from '../course/progress'
 import { LANGUAGE_NAMES, VOCAB } from '../data/vocab'
 import { formatWait } from '../data/study'
-import { Card, Icon, PAGE, PageHeader, SectionTitle, Stat, btnPrimary, chipClass, inputClass, linkClass } from '../components/ui'
+import { Card, Icon, LABEL, PAGE, PageHeader, SectionTitle, Stat, btnPrimary, button, chipClass, inputClass, linkClass, plural } from '../components/ui'
 import { useApp } from '../state'
 
 function deckName(id: string): string {
@@ -47,16 +47,16 @@ export function Flashcards() {
 
       <Card className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xl font-black text-stone-900">{total > 0 ? `${total} cards to study` : 'All done for today'}</p>
+          <p className="text-xl font-black text-stone-900">{total > 0 ? `${plural(total, 'card')} to study` : 'All done for today'}</p>
           <p className="text-stone-500">
             {total > 0
-              ? `${queue.due.length} reviews and ${queue.fresh.length} new cards.`
+              ? `${plural(queue.due.length, 'review')} and ${plural(queue.fresh.length, 'new card')}.`
               : nextDue
                 ? `Next card is due ${formatWait(nextDue - now)}. You can raise the new-card limit below.`
                 : 'Raise the new-card limit below to learn more.'}
           </p>
         </div>
-        <button type="button" disabled={total === 0} onClick={() => setStudying([...queue.due, ...queue.fresh])} className={`${btnPrimary} w-full py-3 text-lg sm:w-auto`}>
+        <button type="button" disabled={total === 0} onClick={() => setStudying([...queue.due, ...queue.fresh])} className={`${button('primary', 'lg')} w-full sm:w-auto`}>
           Study now
         </button>
       </Card>
@@ -83,17 +83,16 @@ function DeckPicker({ counts }: { counts: Map<string, number> }) {
       const has = s.decks.includes(id)
       return { ...s, decks: has ? s.decks.filter((d) => d !== id) : [...s.decks, id] }
     })
-  const chip = chipClass
 
   return (
     <Card>
       <SectionTitle>Decks</SectionTitle>
       <div className="flex flex-wrap gap-2">
-        <button type="button" aria-pressed={all} onClick={() => setFlashSettings((s) => ({ ...s, decks: [] }))} className={chip(all)}>
+        <button type="button" aria-pressed={all} onClick={() => setFlashSettings((s) => ({ ...s, decks: [] }))} className={chipClass(all)}>
           All decks
         </button>
         {[...counts.entries()].map(([id, n]) => (
-          <button key={id} type="button" aria-pressed={!all && selected.includes(id)} onClick={() => toggle(id)} className={chip(!all && selected.includes(id))}>
+          <button key={id} type="button" aria-pressed={!all && selected.includes(id)} onClick={() => toggle(id)} className={chipClass(!all && selected.includes(id))}>
             {deckName(id)} <span className="text-xs opacity-70">{n}</span>
           </button>
         ))}
@@ -170,7 +169,6 @@ function MyCards() {
     setBack('')
   }
 
-  const input = `w-full ${inputClass}`
 
   return (
     <Card>
@@ -178,11 +176,11 @@ function MyCards() {
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <label className="block">
           <span className="text-sm font-bold text-stone-600">Front (in the language)</span>
-          <input value={front} onChange={(e) => setFront(e.target.value)} placeholder="e.g. sladoled" className={`${input} mt-1`} />
+          <input value={front} onChange={(e) => setFront(e.target.value)} placeholder="e.g. sladoled" className={`mt-1 w-full ${inputClass}`} />
         </label>
         <label className="block">
           <span className="text-sm font-bold text-stone-600">Back (meaning)</span>
-          <input value={back} onChange={(e) => setBack(e.target.value)} placeholder="e.g. ice cream" className={`${input} mt-1`} />
+          <input value={back} onChange={(e) => setBack(e.target.value)} placeholder="e.g. ice cream" className={`mt-1 w-full ${inputClass}`} />
         </label>
         <button type="submit" disabled={!front.trim() || !back.trim()} className={btnPrimary}>
           Add card
@@ -267,7 +265,7 @@ function Study({ initial, onExit }: { initial: Face[]; onExit: () => void }) {
           </div>
           <p className="mt-3 text-2xl font-black text-stone-900">Session complete</p>
           <p className="mt-1 text-stone-500">
-            {studied} cards studied{done ? ` · +${done} XP` : ''}. Come back tomorrow for the next batch.
+            {plural(studied, 'card')} studied{done ? ` · +${done} XP` : ''}. Come back tomorrow for the next batch.
           </p>
           <button type="button" onClick={onExit} className={`${btnPrimary} mt-5`}>
             Back to decks
@@ -293,7 +291,7 @@ function Study({ initial, onExit }: { initial: Face[]; onExit: () => void }) {
       </div>
 
       <div className="rounded-3xl border-2 border-b-[6px] border-stone-200 bg-white">
-        <div className="flex items-center justify-between px-5 pt-4 text-xs font-extrabold uppercase tracking-widest text-stone-400">
+        <div className={`flex items-center justify-between px-5 pt-4 ${LABEL}`}>
           <span>{deckName(face.card.deck)}</span>
           <span>{!state ? 'New' : state.reps === 0 ? 'Learning' : 'Review'}</span>
         </div>
@@ -310,7 +308,7 @@ function Study({ initial, onExit }: { initial: Face[]; onExit: () => void }) {
 
       <div className="mt-5">
         {!revealed ? (
-          <button type="button" onClick={() => setRevealed(true)} className={`${btnPrimary} w-full py-3.5 text-lg`}>
+          <button type="button" onClick={() => setRevealed(true)} className={`${button('primary', 'lg')} w-full`}>
             Show answer <span className="hidden text-sm font-bold opacity-70 sm:inline">· Space</span>
           </button>
         ) : (
